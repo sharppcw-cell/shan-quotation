@@ -193,6 +193,63 @@ td.r,th.r{text-align:right}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 </head>
 <body>
+  <!-- 6-Digit PIN Lock Gate -->
+<div id="pinGate" style="position:fixed;inset:0;z-index:999999;background:#F2F4FB;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;">
+  <div style="background:#fff;padding:28px 24px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.08);width:100%;max-width:340px;text-align:center;">
+    <h2 style="margin:0 0 8px;color:#111827;font-size:20px;">SHANKH LIVE ENTERPRISES</h2>
+    <p style="margin:0 0 20px;color:#6B7280;font-size:14px;">App kholne ke liye apna 6-Digit Access PIN daalein</p>
+    <input id="pinInput" type="tel" maxlength="6" placeholder="• • • • • •" style="width:100%;box-sizing:border-box;padding:14px;font-size:24px;letter-spacing:8px;text-align:center;border:2px solid #D1D5DB;border-radius:12px;outline:none;margin-bottom:14px;">
+    <button id="pinBtn" onclick="verifyPin()" style="width:100%;padding:14px;background:#1F4FD8;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;">Unlock App</button>
+    <p id="pinError" style="margin:12px 0 0;color:#DC2626;font-size:13px;min-height:18px;"></p>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://shan-quotation-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// Agar is phone par pehle hi sahi PIN daala ja chuka hai to check karein
+window.addEventListener("DOMContentLoaded", () => {
+  const savedPin = localStorage.getItem("shan_access_pin");
+  if (savedPin) {
+    document.getElementById("pinInput").value = savedPin;
+    verifyPin(true);
+  }
+});
+
+async function verifyPin(isAuto = false) {
+  const pin = document.getElementById("pinInput").value.trim();
+  const errEl = document.getElementById("pinError");
+  const btn = document.getElementById("pinBtn");
+
+  if (!/^\d{6}$/.test(pin)) {
+    errEl.textContent = "Kripya sahi 6-digit PIN daalein.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  errEl.textContent = "";
+
+  try {
+    const res = await fetch(`${DB_URL}/pins/${pin}.json`);
+    const data = await res.json();
+
+    if (data && data.active === true) {
+      localStorage.setItem("shan_access_pin", pin);
+      document.getElementById("pinGate").style.display = "none";
+    } else {
+      localStorage.removeItem("shan_access_pin");
+      errEl.textContent = isAuto ? "Aapka PIN block kar diya gaya hai." : "Invalid ya Blocked PIN!";
+    }
+  } catch (e) {
+    errEl.textContent = "Internet check karein aur dobara try karein.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock App";
+  }
+}
+</script>
+
 <header class="hdr"><div class="in">
   <div class="logo" role="img" aria-label="Logo"></div>
   <div class="t">
