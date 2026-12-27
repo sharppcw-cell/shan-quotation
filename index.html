@@ -207,16 +207,7 @@ td.r,th.r{text-align:right}
 <script>
 const DB_URL = "https://shan-quotation-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-// Agar is phone par pehle hi sahi PIN daala ja chuka hai to check karein
-window.addEventListener("DOMContentLoaded", () => {
-  const savedPin = localStorage.getItem("shan_access_pin");
-  if (savedPin) {
-    document.getElementById("pinInput").value = savedPin;
-    verifyPin(true);
-  }
-});
-
-async function verifyPin(isAuto = false) {
+async function verifyPin() {
   const pin = document.getElementById("pinInput").value.trim();
   const errEl = document.getElementById("pinError");
   const btn = document.getElementById("pinBtn");
@@ -235,11 +226,9 @@ async function verifyPin(isAuto = false) {
     const data = await res.json();
 
     if (data && data.active === true) {
-      localStorage.setItem("shan_access_pin", pin);
       document.getElementById("pinGate").style.display = "none";
     } else {
-      localStorage.removeItem("shan_access_pin");
-      errEl.textContent = isAuto ? "Aapka PIN block kar diya gaya hai." : "Invalid ya Blocked PIN!";
+      errEl.textContent = "Invalid ya Blocked PIN!";
     }
   } catch (e) {
     errEl.textContent = "Internet check karein aur dobara try karein.";
@@ -249,6 +238,7 @@ async function verifyPin(isAuto = false) {
   }
 }
 </script>
+
 
 <header class="hdr"><div class="in">
   <div class="logo" role="img" aria-label="Logo"></div>
