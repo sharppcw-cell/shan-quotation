@@ -22,29 +22,74 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}.small{font-size:.82rem}
 
-/* Yeti Interactive Login Gate */
-#pinGate{position:fixed;inset:0;z-index:999999;background:#EFF3F4;display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Inter',system-ui,-apple-system,sans-serif;overflow-y:auto}
-.yeti-form{position:relative;width:100%;max-width:360px;background:#FFFFFF;margin:0;padding:28px 24px 24px;box-sizing:border-box;border:1px solid #DDD;border-radius:14px;box-shadow:0 12px 32px rgba(33,112,147,0.12);text-align:center}
-.yeti-brand{margin:0 0 12px;font-size:15px;font-weight:700;color:#217093;letter-spacing:.03em;text-transform:uppercase}
-.yeti-svgContainer{position:relative;width:170px;height:170px;margin:0 auto 18px;border-radius:50%;pointer-events:none;overflow:hidden;border:2.5px solid #217093;background:#A9DDF3}
+/* Yeti Interactive Login Gate & Themes */
+#pinGate{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 20% 20%, #e0f2fe 0%, #eff3f4 50%, #dbeafe 100%);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Inter',system-ui,-apple-system,sans-serif;overflow-y:auto;transition:background .3s ease}
+.yeti-form{position:relative;width:100%;max-width:360px;background:#FFFFFF;margin:0;padding:26px 24px 22px;box-sizing:border-box;border:1px solid #d7e3ea;border-radius:18px;box-shadow:0 16px 40px rgba(33,112,147,0.14);text-align:center;z-index:2;transition:all .3s ease}
+.yeti-form.shake{animation:yetiShake 0.45s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes yetiShake{10%,90%{transform:translateX(-4px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.yeti-form.celebrate{animation:yetiPop 0.6s ease both}
+@keyframes yetiPop{0%{transform:scale(1)}35%{transform:scale(1.04) translateY(-6px)}65%{transform:scale(0.99) translateY(2px)}100%{transform:scale(1) translateY(0)}}
+.yeti-brand{margin:0 0 8px;font-size:14px;font-weight:800;color:#217093;letter-spacing:.05em;text-transform:uppercase}
+.yeti-bubble{display:inline-block;margin:0 auto 10px;padding:4px 12px;border-radius:99px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;min-height:24px;transition:all .25s ease}
+.yeti-bubble.warn{background:#fee2e2;color:#b91c1c}
+.yeti-bubble.good{background:#dcfce7;color:#15803d}
+.yeti-svgContainer{position:relative;width:176px;height:176px;margin:0 auto 16px;border-radius:50%;pointer-events:none;overflow:hidden;border:3px solid #217093;background:#A9DDF3;box-shadow:0 8px 20px rgba(33,112,147,0.15)}
 .yeti-svgContainer svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.yeti-body{transform-origin:100px 200px;animation:yetiBreathe 3s ease-in-out infinite;transition:transform .12s ease}
+.yeti-body.tap{transform:translateY(3px) scaleY(0.98) !important}
+@keyframes yetiBreathe{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.02) translateY(-2px)}}
+.yeti-earL{transform-origin:48px 75px;transition:transform .2s ease}
+.yeti-earR{transform-origin:152px 75px;transition:transform .2s ease}
+.wiggle .yeti-earL{animation:earWiggleL .4s ease 2}
+.wiggle .yeti-earR{animation:earWiggleR .4s ease 2}
+@keyframes earWiggleL{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes earWiggleR{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}
 .yeti-armL,.yeti-armR{transition:transform 0.35s cubic-bezier(0.25,0.8,0.25,1)}
 .yeti-armL{transform:translate(-93px,220px) rotate(10deg)}
 .yeti-armR{transform:translate(93px,220px) rotate(-10deg)}
-.yeti-armL.cover{transform:translate(-2px,0px) rotate(0deg)}
+.yeti-armL.cover,.yeti-armL.peekL{transform:translate(-2px,0px) rotate(0deg)}
 .yeti-armR.cover{transform:translate(2px,0px) rotate(0deg)}
-.yeti-armR.peek{transform:translate(16px,26px) rotate(14deg)}
-.yeti-eyeGroup{transition:transform 0.12s ease-out}
+.yeti-armR.peekR{transform:translate(16px,26px) rotate(14deg)}
+.yeti-eyeGroup{transition:transform 0.14s ease-out;transform-origin:100px 78px}
+.yeti-blink{transform-origin:100px 78.5px;animation:yetiBlink 4.2s infinite}
+@keyframes yetiBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(0.1)}}
+.sweat-drop{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .5s ease-out}
+.sweat-drop.show{opacity:1;transform:translateY(6px)}
 .yeti-inputGroup{margin:0 0 14px;text-align:left;position:relative}
 .yeti-label{margin:0 0 5px;display:block;font-size:13px;color:#217093;font-weight:700}
-.yeti-input{display:block;margin:0;padding:12px 14px;background-color:#F3FAF9;border:2px solid #217093;border-radius:6px;box-sizing:border-box;width:100%;height:48px;font-size:16px;color:#353538;font-weight:600;outline:none;transition:box-shadow .2s,border-color .2s}
+.yeti-input{display:block;margin:0;padding:12px 14px;background-color:#F3FAF9;border:2px solid #217093;border-radius:8px;box-sizing:border-box;width:100%;height:46px;font-size:15px;color:#353538;font-weight:600;outline:none;transition:box-shadow .2s,border-color .2s}
 .yeti-input:focus{box-shadow:0 2px 10px rgba(33,112,147,0.18);border-color:#4EB8DD;background:#fff}
 .yeti-showPwd{position:absolute;top:0;right:0;display:flex;flex-direction:row;align-items:center;gap:5px;font-size:12px;color:#217093;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
 .yeti-showPwd input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#217093}
-.yeti-btn{display:block;margin:18px 0 0;padding:13px;background-color:#4EB8DD;border:none;border-radius:6px;box-sizing:border-box;width:100%;height:50px;font-size:17px;color:#FFF;font-weight:700;cursor:pointer;transition:background-color .2s;box-shadow:0 4px 12px rgba(78,184,221,0.35)}
-.yeti-btn:hover,.yeti-btn:active{background-color:#217093}
+.yeti-btn{display:block;margin:16px 0 0;padding:12px;background:linear-gradient(135deg,#217093,#4EB8DD);border:none;border-radius:8px;box-sizing:border-box;width:100%;height:48px;font-size:16px;color:#FFF;font-weight:700;cursor:pointer;transition:transform .12s,opacity .2s;box-shadow:0 6px 16px rgba(33,112,147,0.28)}
+.yeti-btn:active{transform:scale(0.98)}
 .yeti-btn:disabled{opacity:.65;cursor:not-allowed}
 #pinError{margin:10px 0 0;color:#DC2626;font-size:13px;min-height:18px;font-weight:600}
+#confettiCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000000}
+
+/* Theme: Minimal Clean */
+.minimal-logo{display:none;width:72px;height:72px;border-radius:50%;margin:0 auto 14px;background:var(--logo) center/cover no-repeat;box-shadow:0 0 0 3px #1F4FD8,0 6px 18px rgba(31,79,216,0.2)}
+#pinGate.theme-minimal{background:linear-gradient(135deg,#f8fafc,#e2e8f0)}
+#pinGate.theme-minimal .yeti-svgContainer,#pinGate.theme-minimal .yeti-bubble{display:none}
+#pinGate.theme-minimal .minimal-logo{display:block}
+#pinGate.theme-minimal .yeti-form{border:1px solid #e2e8f0;box-shadow:0 12px 30px rgba(15,23,42,0.08)}
+#pinGate.theme-minimal .yeti-brand{color:#0f172a;font-size:16px;margin-bottom:16px}
+#pinGate.theme-minimal .yeti-input{border-color:#cbd5e1;background:#f8fafc}
+#pinGate.theme-minimal .yeti-input:focus{border-color:#1F4FD8;background:#fff}
+#pinGate.theme-minimal .yeti-label,#pinGate.theme-minimal .yeti-showPwd{color:#334155}
+#pinGate.theme-minimal .yeti-btn{background:linear-gradient(135deg,#1F4FD8,#3B82F6)}
+
+/* Theme: Dark Cyber */
+#pinGate.theme-cyber{background:radial-gradient(circle at 50% 0%,#0f172a 0%,#020617 70%)}
+#pinGate.theme-cyber .yeti-form{background:#0f172a;border:1.5px solid #06b6d4;box-shadow:0 0 28px rgba(6,182,212,0.28)}
+#pinGate.theme-cyber .yeti-brand{color:#22d3ee}
+#pinGate.theme-cyber .yeti-bubble{background:#164e63;color:#a5f3fc}
+#pinGate.theme-cyber .yeti-svgContainer{border-color:#06b6d4;box-shadow:0 0 18px rgba(6,182,212,0.35)}
+#pinGate.theme-cyber .yeti-label,#pinGate.theme-cyber .yeti-showPwd{color:#67e8f9}
+#pinGate.theme-cyber .yeti-input{background:#1e293b;border-color:#0891b2;color:#f8fafc}
+#pinGate.theme-cyber .yeti-input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,0.3)}
+#pinGate.theme-cyber .yeti-btn{background:linear-gradient(135deg,#0891b2,#2563eb);box-shadow:0 0 18px rgba(34,211,238,0.35)}
+#pinGate.theme-cyber #pinError{color:#fb7185}
 
 /* Header */
 .hdr{position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:22px;color:#fff;border-radius:0 0 24px 24px;
@@ -233,56 +278,53 @@ td.r,th.r{text-align:right}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 </head>
 <body>
-<!-- Interactive Yeti Login Gate (Email is decorative only, PIN unlocks app) -->
-<div id="pinGate">
-  <form class="yeti-form" onsubmit="event.preventDefault(); verifyPin();">
-    <div class="yeti-brand">SHANKH LIVE ENTERPRISES</div>
-    <div class="yeti-svgContainer">
+<!-- Interactive Themeable Login Gate (Yeti v3 + Minimal + Dark Cyber) -->
+<canvas id="confettiCanvas"></canvas>
+<div id="pinGate" class="theme-yeti">
+  <form class="yeti-form" id="yetiForm" onsubmit="event.preventDefault(); verifyPin();">
+    <div class="yeti-brand" id="gateBrand">SHANKH LIVE ENTERPRISES</div>
+    <div class="minimal-logo"></div>
+    <div class="yeti-bubble" id="yetiBubble">Hello! Welcome back 👋</div>
+    <div class="yeti-svgContainer" id="yetiBox">
       <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <circle id="yetiClipPath" cx="100" cy="100" r="100"/>
-        </defs>
+        <defs><circle id="yetiClipPath" cx="100" cy="100" r="100"/></defs>
         <clipPath id="yetiClip"><use href="#yetiClipPath"/></clipPath>
         <g clip-path="url(#yetiClip)">
           <circle fill="#A9DDF3" cx="100" cy="100" r="100"/>
-          <!-- Body -->
-          <path fill="#FFFFFF" stroke="#3A5E77" stroke-width="2.5" d="M193.3,135.9c-5.8-8.4-15.5-13.9-26.5-13.9H151V72c0-27.6-22.4-50-50-50S51,44.4,51,72v50H32.1 c-10.6,0-20,5.1-25.8,13l0,78h187L193.3,135.9z"/>
-          <!-- Ears -->
-          <g class="yeti-earL">
-            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M46,62c-15,0-22,12-16,25c4,8,12,12,18,12"/>
-            <path fill="#a9ddf3" d="M45,70c-8,0-12,7-9,14c2,4,6,6,10,6"/>
-          </g>
-          <g class="yeti-earR">
-            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M154,62c15,0,22,12,16,25c-4,8-12,12-18,12"/>
-            <path fill="#a9ddf3" d="M155,70c8,0,12,7,9,14c-2,4-6,6-10,6"/>
-          </g>
-          <!-- Face Inner -->
-          <path fill="#DDF1FA" d="M134.5,46v35.5c0,21.815-15.446,39.5-34.5,39.5s-34.5-17.685-34.5-39.5V46"/>
-          <!-- Eyes -->
-          <g class="yeti-eyeGroup" id="yetiEyes">
-            <circle cx="84.5" cy="78.5" r="4.5" fill="#3a5e77"/>
-            <circle cx="83" cy="77" r="1.4" fill="#fff"/>
-            <circle cx="115.5" cy="78.5" r="4.5" fill="#3a5e77"/>
-            <circle cx="114" cy="77" r="1.4" fill="#fff"/>
-          </g>
-          <!-- Eyebrows -->
-          <g id="yetiBrows" class="yeti-eyeGroup">
-            <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M74,66c4-3,12-3,16,0"/>
-            <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M110,66c4-3,12-3,16,0"/>
-          </g>
-          <!-- Nose -->
-          <path fill="#3a5e77" d="M97.7,79.9h4.7c1.9,0,3,2.2,1.9,3.7l-2.3,3.3c-0.9,1.3-2.9,1.3-3.8,0l-2.3-3.3C94.7,82.2,95.8,79.9,97.7,79.9z"/>
-          <!-- Mouth -->
-          <path id="yetiMouth" fill="none" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" d="M90,99c5,4,15,4,20,0"/>
-          <!-- Left Arm -->
-          <g class="yeti-armL" id="yetiArmL">
-            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M26.5,148c0-32,18-62,56-68c9-1,16,5,14,14c-2,9-11,15-19,20c-8,5-10,20-10,34"/>
-            <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M70,74c4-7,12-10,19-6c5,3,8,9,6,15c-3,8-12,12-20,9c-6-2-8-11-5-18z"/>
-          </g>
-          <!-- Right Arm -->
-          <g class="yeti-armR" id="yetiArmR">
-            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M173.5,148c0-32-18-62-56-68c-9-1-16,5-14,14c2,9,11,15,19,20c8,5,10,20,10,34"/>
-            <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M130,74c-4-7-12-10-19-6c-5,3-8,9-6,15c3,8,12,12,20,9c6-2,8-11,5-18z"/>
+          <g class="yeti-body" id="yetiBody">
+            <path fill="#FFFFFF" stroke="#3A5E77" stroke-width="2.5" d="M193.3,135.9c-5.8-8.4-15.5-13.9-26.5-13.9H151V72c0-27.6-22.4-50-50-50S51,44.4,51,72v50H32.1 c-10.6,0-20,5.1-25.8,13l0,78h187L193.3,135.9z"/>
+            <g class="yeti-earL">
+              <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M46,62c-15,0-22,12-16,25c4,8,12,12,18,12"/>
+              <path fill="#a9ddf3" d="M45,70c-8,0-12,7-9,14c2,4,6,6,10,6"/>
+            </g>
+            <g class="yeti-earR">
+              <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M154,62c15,0,22,12,16,25c-4,8-12,12-18,12"/>
+              <path fill="#a9ddf3" d="M155,70c8,0,12,7,9,14c-2,4-6,6-10,6"/>
+            </g>
+            <path fill="#DDF1FA" d="M134.5,46v35.5c0,21.815-15.446,39.5-34.5,39.5s-34.5-17.685-34.5-39.5V46"/>
+            <g class="yeti-eyeGroup" id="yetiEyes">
+              <g class="yeti-blink">
+                <circle cx="84.5" cy="78.5" r="4.8" fill="#3a5e77"/>
+                <circle cx="83" cy="77" r="1.5" fill="#fff"/>
+                <circle cx="115.5" cy="78.5" r="4.8" fill="#3a5e77"/>
+                <circle cx="114" cy="77" r="1.5" fill="#fff"/>
+              </g>
+            </g>
+            <g id="yetiBrows" class="yeti-eyeGroup">
+              <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M74,66c4-3,12-3,16,0"/>
+              <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M110,66c4-3,12-3,16,0"/>
+            </g>
+            <path id="sweatDrop" class="sweat-drop" fill="#38BDF8" stroke="#0284C7" stroke-width="1.2" d="M134,54 C134,54 140,63 140,67 C140,70.5 137.3,73 134,73 C130.7,73 128,70.5 128,67 C128,63 134,54 134,54 Z"/>
+            <path fill="#3a5e77" d="M97.7,79.9h4.7c1.9,0,3,2.2,1.9,3.7l-2.3,3.3c-0.9,1.3-2.9,1.3-3.8,0l-2.3-3.3C94.7,82.2,95.8,79.9,97.7,79.9z"/>
+            <path id="yetiMouth" fill="none" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" d="M90,99c5,4,15,4,20,0"/>
+            <g class="yeti-armL" id="yetiArmL">
+              <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M26.5,148c0-32,18-62,56-68c9-1,16,5,14,14c-2,9-11,15-19,20c-8,5-10,20-10,34"/>
+              <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M70,74c4-7,12-10,19-6c5,3,8,9,6,15c-3,8-12,12-20,9c-6-2-8-11-5-18z"/>
+            </g>
+            <g class="yeti-armR" id="yetiArmR">
+              <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M173.5,148c0-32-18-62-56-68c-9-1-16,5-14,14c2,9,11,15,19,20c8,5,10,20,10,34"/>
+              <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M130,74c-4-7-12-10-19-6c-5,3-8,9-6,15c3,8,12,12,20,9c6-2,8-11,5-18z"/>
+            </g>
           </g>
         </g>
       </svg>
@@ -295,7 +337,7 @@ td.r,th.r{text-align:right}
 
     <div class="yeti-inputGroup">
       <label class="yeti-label" for="pinInput">Password / 6-Digit PIN</label>
-      <label class="yeti-showPwd" for="showPinCheck">
+      <label class="yeti-showPwd" for="showPinCheck" onpointerdown="toggleLock=true;" onmousedown="toggleLock=true;" ontouchstart="toggleLock=true;">
         <input id="showPinCheck" type="checkbox" onchange="togglePinVisibility(this)"> Show
       </label>
       <input class="yeti-input" type="password" inputmode="numeric" maxlength="6" id="pinInput" placeholder="• • • • • •" autocomplete="off" style="letter-spacing:6px;">
@@ -308,67 +350,160 @@ td.r,th.r{text-align:right}
 
 <script>
 const DB_URL = "https://shan-quotation-default-rtdb.asia-southeast1.firebasedatabase.app";
+let toggleLock = false;
 
-// Yeti interactive eye & arm animations
+window.applyLoginTheme = function(theme){
+  const gate = document.getElementById("pinGate");
+  if(!gate) return;
+  const t = (theme === "minimal" || theme === "cyber") ? theme : "yeti";
+  gate.className = "theme-" + t;
+};
+
+// Apply saved theme immediately on load
+try {
+  const savedRaw = localStorage.getItem("qm_v2") || localStorage.getItem("qm_v1");
+  const savedObj = savedRaw ? JSON.parse(savedRaw) : null;
+  const savedTheme = (savedObj && savedObj.loginTheme) || localStorage.getItem("qm_login_theme") || "yeti";
+  window.applyLoginTheme(savedTheme);
+} catch(e) {}
+
 (function(){
+  const form = document.getElementById("yetiForm");
+  const yetiBox = document.getElementById("yetiBox");
+  const yetiBody = document.getElementById("yetiBody");
+  const bubble = document.getElementById("yetiBubble");
   const emailEl = document.getElementById("fakeEmail");
   const pinEl = document.getElementById("pinInput");
   const eyes = document.getElementById("yetiEyes");
   const brows = document.getElementById("yetiBrows");
+  const mouth = document.getElementById("yetiMouth");
   const armL = document.getElementById("yetiArmL");
   const armR = document.getElementById("yetiArmR");
+  const sweat = document.getElementById("sweatDrop");
   const showCheck = document.getElementById("showPinCheck");
+  let pinActive = false;
 
-  function lookAtText(len){
+  function setBubble(text, cls){
+    if(!bubble) return;
+    bubble.textContent = text;
+    bubble.className = "yeti-bubble" + (cls ? " " + cls : "");
+  }
+  function wiggleEars(){
+    if(!yetiBox) return;
+    yetiBox.classList.remove("wiggle");
+    void yetiBox.offsetWidth;
+    yetiBox.classList.add("wiggle");
+  }
+  function tapBounce(){
+    if(!yetiBody) return;
+    yetiBody.classList.add("tap");
+    setTimeout(() => yetiBody.classList.remove("tap"), 120);
+  }
+  function lookAtText(val){
     const maxLen = 22;
-    const ratio = Math.min(len / maxLen, 1);
+    const ratio = Math.min(val.length / maxLen, 1);
     const x = -5 + (ratio * 10);
     const y = 2;
     if(eyes) eyes.style.transform = `translate(${x}px, ${y}px)`;
-    if(brows) brows.style.transform = `translate(${x * 0.6}px, ${y * 0.4}px)`;
+    const browY = val.includes("@") ? -3 : (y * 0.4);
+    if(brows) brows.style.transform = `translate(${x * 0.6}px, ${browY}px)`;
+    if(mouth) mouth.setAttribute("d", val.includes("@") ? "M87,98c7,8,19,8,26,0" : "M90,99c5,4,15,4,20,0");
+    setBubble(val.includes("@") ? "Nice email! 😊" : "Typing email...");
   }
-
   function resetFace(){
     if(eyes) eyes.style.transform = "translate(0px, 0px)";
     if(brows) brows.style.transform = "translate(0px, 0px)";
-    if(armL) armL.classList.remove("cover");
-    if(armR) { armR.classList.remove("cover"); armR.classList.remove("peek"); }
+    if(mouth) mouth.setAttribute("d", "M90,99c5,4,15,4,20,0");
+    if(armL) armL.classList.remove("cover","peekL");
+    if(armR) armR.classList.remove("cover","peekR");
+    setBubble("Hello! Welcome back 👋");
   }
-
-  function coverEyes(){
-    if(armL) armL.classList.add("cover");
-    if(armR){
-      armR.classList.add("cover");
-      if(showCheck && showCheck.checked){
-        armR.classList.add("peek");
-      } else {
-        armR.classList.remove("peek");
-      }
+  function applyPinPose(){
+    if(showCheck && showCheck.checked){
+      if(armL) armL.classList.add("cover","peekL");
+      if(armR){ armR.classList.remove("cover"); armR.classList.add("peekR"); }
+      setBubble("Main nahi dekh raha... 👀");
+    } else {
+      if(armL){ armL.classList.add("cover"); armL.classList.remove("peekL"); }
+      if(armR){ armR.classList.add("cover"); armR.classList.remove("peekR"); }
+      setBubble("Aankhein band! 🙈");
     }
   }
 
   if(emailEl){
-    emailEl.addEventListener("focus", () => { resetFace(); lookAtText(emailEl.value.length); });
-    emailEl.addEventListener("input", () => lookAtText(emailEl.value.length));
-    emailEl.addEventListener("blur", resetFace);
+    emailEl.addEventListener("focus", () => { pinActive = false; toggleLock = false; resetFace(); lookAtText(emailEl.value); });
+    emailEl.addEventListener("input", () => { lookAtText(emailEl.value); tapBounce(); });
+    emailEl.addEventListener("blur", () => { setTimeout(() => { if(!pinActive && document.activeElement !== pinEl) resetFace(); }, 80); });
   }
   if(pinEl){
-    pinEl.addEventListener("focus", coverEyes);
-    pinEl.addEventListener("blur", resetFace);
+    pinEl.addEventListener("focus", () => { pinActive = true; applyPinPose(); });
+    pinEl.addEventListener("input", tapBounce);
+    pinEl.addEventListener("blur", () => { setTimeout(() => { if(toggleLock || document.activeElement === showCheck || pinActive) return; resetFace(); }, 180); });
   }
 
   window.togglePinVisibility = function(cb){
     if(!pinEl) return;
     pinEl.type = cb.checked ? "text" : "password";
-    if(document.activeElement === pinEl || (armL && armL.classList.contains("cover"))){
-      if(cb.checked){
-        armR.classList.add("peek");
-      } else {
-        armR.classList.remove("peek");
-      }
+    pinActive = true;
+    applyPinPose();
+    wiggleEars();
+    setTimeout(() => { toggleLock = false; }, 250);
+  };
+
+  window.yetiReact = function(type){
+    if(!form) return;
+    if(sweat) sweat.classList.remove("show");
+    form.classList.remove("shake","celebrate");
+    void form.offsetWidth;
+    if(type === "success"){
+      pinActive = false;
+      resetFace();
+      if(mouth) mouth.setAttribute("d","M85,96c8,12,22,12,30,0");
+      if(brows) brows.style.transform = "translate(0px, -4px)";
+      wiggleEars();
+      form.classList.add("celebrate");
+      setBubble("Yay! Welcome in 🎉","good");
+      launchConfetti();
+    } else if(type === "error"){
+      pinActive = false;
+      resetFace();
+      if(mouth) mouth.setAttribute("d","M90,104c5,-5,15,-5,20,0");
+      if(brows) brows.style.transform = "translate(0px, 2px)";
+      if(sweat) sweat.classList.add("show");
+      form.classList.add("shake");
+      setBubble("Oops! Wrong PIN 😅","warn");
     }
   };
 })();
+
+function launchConfetti(){
+  const cv = document.getElementById("confettiCanvas");
+  if(!cv) return;
+  const ctx = cv.getContext("2d");
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  const colors = ["#217093","#4EB8DD","#f59e0b","#10b981","#ef4444","#6366f1"];
+  const pieces = Array.from({length:75}, () => ({
+    x: cv.width / 2, y: cv.height / 2 - 40,
+    vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.8) * 14,
+    size: 6 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 12
+  }));
+  let frame = 0;
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    frame++;
+    if(frame < 75) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  draw();
+}
 
 async function verifyPin() {
   const pin = document.getElementById("pinInput").value.trim();
@@ -377,6 +512,7 @@ async function verifyPin() {
 
   if (!/^\d{6}$/.test(pin)) {
     errEl.textContent = "Kripya sahi 6-digit PIN daalein.";
+    if(window.yetiReact) window.yetiReact("error");
     return;
   }
 
@@ -389,19 +525,23 @@ async function verifyPin() {
     const data = await res.json();
 
     if (data && data.active === true) {
-      document.getElementById("pinGate").style.display = "none";
+      if(window.yetiReact) window.yetiReact("success");
+      setTimeout(() => {
+        document.getElementById("pinGate").style.display = "none";
+      }, 650);
     } else {
       errEl.textContent = "Invalid ya Blocked PIN!";
+      if(window.yetiReact) window.yetiReact("error");
     }
   } catch (e) {
     errEl.textContent = "Internet check karein aur dobara try karein.";
+    if(window.yetiReact) window.yetiReact("error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Log in";
   }
 }
 </script>
-
 
 <header class="hdr"><div class="in">
   <div class="logo" role="img" aria-label="Logo"></div>
@@ -504,6 +644,7 @@ if(S.biz.person===undefined)S.biz.person='';
 if(S.biz.email===undefined)S.biz.email='';
 if(S.biz.logo===undefined)S.biz.logo='';
 if(!S.bank)S.bank={name:'',holder:'',acc:'',ifsc:''};
+if(!S.loginTheme)S.loginTheme=localStorage.getItem('qm_login_theme')||'yeti';
 S.quotes.forEach(function(q){
   if(!q.type)q.type='quote';
   if(!q.status)q.status=(q.type==='bill'?'Billed':'Pending');
@@ -898,6 +1039,14 @@ function vMore(){
       '</div>'+
       '<button class="btn primary sm" data-act="savedetails" style="align-self:flex-start">Save Bank Details</button>'+
     '</div>'+
+    '<div class="card"><h2>Login Screen Theme</h2>'+
+      '<label>Select Login Theme<select id="login-theme-sel">'+
+        '<option value="yeti"'+(S.loginTheme==='yeti'?' selected':'')+'>Yeti Interactive (Animated)</option>'+
+        '<option value="minimal"'+(S.loginTheme==='minimal'?' selected':'')+'>Minimal Clean (Logo Only)</option>'+
+        '<option value="cyber"'+(S.loginTheme==='cyber'?' selected':'')+'>Dark Cyber (Neon Blue)</option>'+
+      '</select></label>'+
+      '<div class="row"><button class="btn primary sm" data-act="savelogintheme">Save Theme</button><button class="btn sm" data-act="previewlogintheme">Preview Theme</button></div>'+
+    '</div>'+
     '<div class="card"><h2>Firebase Cloud Sync (Free Tier)</h2><p class="small muted">Apna Firebase project ka JSON config yahan paste karke save karo, phir sara data cloud par auto-sync hoga.</p><textarea id="fb-cfg" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"..."}\'>'+esc(fbRaw)+'</textarea><div class="row"><button class="btn primary sm" data-act="savefb">Save &amp; Connect</button><button class="btn sm" data-act="clearfb">Disconnect</button>'+'</div></div>'+
     '<div class="card"><h2>Manual Backup &amp; Restore</h2><div class="row"><button class="btn sm" data-act="exportfile">Download Backup File</button><button class="btn sm" data-act="export">Copy Backup Text</button></div><label>Restore Backup<textarea id="bk-text" placeholder="Paste backup JSON here"></textarea></label><div class="row"><button class="btn sm" data-act="restore">Restore Data</button><button class="btn danger sm" data-act="reset">'+(confirmDel==='reset'?'Confirm Reset':'Reset All')+'</button></div></div>';
 }
@@ -1020,6 +1169,23 @@ document.addEventListener('click',function(e){
   else if(a==='docpdf'){var dq=S.quotes.find(function(x){return x.id===v});if(dq)printDocPDF(dq)}
   else if(a==='rmlogo'){S.biz.logo='';save(true);render();}
   else if(a==='savedetails'){save(true);}
+  else if(a==='savelogintheme'){
+    var sel=$('#login-theme-sel');
+    if(sel){
+      S.loginTheme=sel.value;
+      try{localStorage.setItem('qm_login_theme',sel.value)}catch(err){}
+      if(window.applyLoginTheme)window.applyLoginTheme(sel.value);
+      save(true);
+      toast('Login Theme saved!');
+    }
+  }
+  else if(a==='previewlogintheme'){
+    var sel=$('#login-theme-sel');
+    var t=sel?sel.value:(S.loginTheme||'yeti');
+    if(window.applyLoginTheme)window.applyLoginTheme(t);
+    var gate=$('#pinGate');
+    if(gate)gate.style.display='flex';
+  }
   else if(a==='rmitem'){if(q.items.length>1){q.items.splice(+v,1);save();render()}}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
