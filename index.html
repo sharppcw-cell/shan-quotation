@@ -22,6 +22,30 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}.small{font-size:.82rem}
 
+/* Yeti Interactive Login Gate */
+#pinGate{position:fixed;inset:0;z-index:999999;background:#EFF3F4;display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Inter',system-ui,-apple-system,sans-serif;overflow-y:auto}
+.yeti-form{position:relative;width:100%;max-width:360px;background:#FFFFFF;margin:0;padding:28px 24px 24px;box-sizing:border-box;border:1px solid #DDD;border-radius:14px;box-shadow:0 12px 32px rgba(33,112,147,0.12);text-align:center}
+.yeti-brand{margin:0 0 12px;font-size:15px;font-weight:700;color:#217093;letter-spacing:.03em;text-transform:uppercase}
+.yeti-svgContainer{position:relative;width:170px;height:170px;margin:0 auto 18px;border-radius:50%;pointer-events:none;overflow:hidden;border:2.5px solid #217093;background:#A9DDF3}
+.yeti-svgContainer svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.yeti-armL,.yeti-armR{transition:transform 0.35s cubic-bezier(0.25,0.8,0.25,1)}
+.yeti-armL{transform:translate(-93px,220px) rotate(10deg)}
+.yeti-armR{transform:translate(93px,220px) rotate(-10deg)}
+.yeti-armL.cover{transform:translate(-2px,0px) rotate(0deg)}
+.yeti-armR.cover{transform:translate(2px,0px) rotate(0deg)}
+.yeti-armR.peek{transform:translate(16px,26px) rotate(14deg)}
+.yeti-eyeGroup{transition:transform 0.12s ease-out}
+.yeti-inputGroup{margin:0 0 14px;text-align:left;position:relative}
+.yeti-label{margin:0 0 5px;display:block;font-size:13px;color:#217093;font-weight:700}
+.yeti-input{display:block;margin:0;padding:12px 14px;background-color:#F3FAF9;border:2px solid #217093;border-radius:6px;box-sizing:border-box;width:100%;height:48px;font-size:16px;color:#353538;font-weight:600;outline:none;transition:box-shadow .2s,border-color .2s}
+.yeti-input:focus{box-shadow:0 2px 10px rgba(33,112,147,0.18);border-color:#4EB8DD;background:#fff}
+.yeti-showPwd{position:absolute;top:0;right:0;display:flex;flex-direction:row;align-items:center;gap:5px;font-size:12px;color:#217093;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+.yeti-showPwd input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:#217093}
+.yeti-btn{display:block;margin:18px 0 0;padding:13px;background-color:#4EB8DD;border:none;border-radius:6px;box-sizing:border-box;width:100%;height:50px;font-size:17px;color:#FFF;font-weight:700;cursor:pointer;transition:background-color .2s;box-shadow:0 4px 12px rgba(78,184,221,0.35)}
+.yeti-btn:hover,.yeti-btn:active{background-color:#217093}
+.yeti-btn:disabled{opacity:.65;cursor:not-allowed}
+#pinError{margin:10px 0 0;color:#DC2626;font-size:13px;min-height:18px;font-weight:600}
+
 /* Header */
 .hdr{position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:22px;color:#fff;border-radius:0 0 24px 24px;
   background-color:#15366B;
@@ -188,24 +212,163 @@ td.r,th.r{text-align:right}
 .qrsheet .ph h2{margin:0;font-size:1.25rem}
 .qrsheet .ph p{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
 .qrsheet .qamt-in{font-size:1.6rem;font-weight:800;text-align:center;min-height:52px;border-radius:14px}
+
+/* Item editor multi-line description & unit */
+.item{grid-template-columns:minmax(0,1fr) 70px 76px 100px 96px 40px}
+.item textarea.desc-in{min-height:46px;font-size:.86rem;line-height:1.35;margin-bottom:4px;resize:vertical}
+@media(max-width:680px){.item{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Stock Item History Modal */
+.sh-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font-size:.84rem}
+.sh-row b{display:block;font-size:.9rem}
+.sh-qty{font-family:var(--font-display);font-weight:700;font-size:1rem;white-space:nowrap}
+.sh-qty.add{color:var(--good)}
+.sh-qty.sub{color:var(--bad)}
+.srow .clickable-name{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.srow .clickable-name:hover b{color:var(--blue);text-decoration:underline}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 </head>
 <body>
-  <!-- 6-Digit PIN Lock Gate -->
-<div id="pinGate" style="position:fixed;inset:0;z-index:999999;background:#F2F4FB;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;">
-  <div style="background:#fff;padding:28px 24px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.08);width:100%;max-width:340px;text-align:center;">
-    <h2 style="margin:0 0 8px;color:#111827;font-size:20px;">SHANKH LIVE ENTERPRISES</h2>
-    <p style="margin:0 0 20px;color:#6B7280;font-size:14px;">App kholne ke liye apna 6-Digit Access PIN daalein</p>
-    <input id="pinInput" type="tel" maxlength="6" placeholder="• • • • • •" style="width:100%;box-sizing:border-box;padding:14px;font-size:24px;letter-spacing:8px;text-align:center;border:2px solid #D1D5DB;border-radius:12px;outline:none;margin-bottom:14px;">
-    <button id="pinBtn" onclick="verifyPin()" style="width:100%;padding:14px;background:#1F4FD8;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;">Unlock App</button>
-    <p id="pinError" style="margin:12px 0 0;color:#DC2626;font-size:13px;min-height:18px;"></p>
-  </div>
+<!-- Interactive Yeti Login Gate (Email is decorative only, PIN unlocks app) -->
+<div id="pinGate">
+  <form class="yeti-form" onsubmit="event.preventDefault(); verifyPin();">
+    <div class="yeti-brand">SHANKH LIVE ENTERPRISES</div>
+    <div class="yeti-svgContainer">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <circle id="yetiClipPath" cx="100" cy="100" r="100"/>
+        </defs>
+        <clipPath id="yetiClip"><use href="#yetiClipPath"/></clipPath>
+        <g clip-path="url(#yetiClip)">
+          <circle fill="#A9DDF3" cx="100" cy="100" r="100"/>
+          <!-- Body -->
+          <path fill="#FFFFFF" stroke="#3A5E77" stroke-width="2.5" d="M193.3,135.9c-5.8-8.4-15.5-13.9-26.5-13.9H151V72c0-27.6-22.4-50-50-50S51,44.4,51,72v50H32.1 c-10.6,0-20,5.1-25.8,13l0,78h187L193.3,135.9z"/>
+          <!-- Ears -->
+          <g class="yeti-earL">
+            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M46,62c-15,0-22,12-16,25c4,8,12,12,18,12"/>
+            <path fill="#a9ddf3" d="M45,70c-8,0-12,7-9,14c2,4,6,6,10,6"/>
+          </g>
+          <g class="yeti-earR">
+            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M154,62c15,0,22,12,16,25c-4,8-12,12-18,12"/>
+            <path fill="#a9ddf3" d="M155,70c8,0,12,7,9,14c-2,4-6,6-10,6"/>
+          </g>
+          <!-- Face Inner -->
+          <path fill="#DDF1FA" d="M134.5,46v35.5c0,21.815-15.446,39.5-34.5,39.5s-34.5-17.685-34.5-39.5V46"/>
+          <!-- Eyes -->
+          <g class="yeti-eyeGroup" id="yetiEyes">
+            <circle cx="84.5" cy="78.5" r="4.5" fill="#3a5e77"/>
+            <circle cx="83" cy="77" r="1.4" fill="#fff"/>
+            <circle cx="115.5" cy="78.5" r="4.5" fill="#3a5e77"/>
+            <circle cx="114" cy="77" r="1.4" fill="#fff"/>
+          </g>
+          <!-- Eyebrows -->
+          <g id="yetiBrows" class="yeti-eyeGroup">
+            <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M74,66c4-3,12-3,16,0"/>
+            <path fill="#FFFFFF" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M110,66c4-3,12-3,16,0"/>
+          </g>
+          <!-- Nose -->
+          <path fill="#3a5e77" d="M97.7,79.9h4.7c1.9,0,3,2.2,1.9,3.7l-2.3,3.3c-0.9,1.3-2.9,1.3-3.8,0l-2.3-3.3C94.7,82.2,95.8,79.9,97.7,79.9z"/>
+          <!-- Mouth -->
+          <path id="yetiMouth" fill="none" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" d="M90,99c5,4,15,4,20,0"/>
+          <!-- Left Arm -->
+          <g class="yeti-armL" id="yetiArmL">
+            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M26.5,148c0-32,18-62,56-68c9-1,16,5,14,14c-2,9-11,15-19,20c-8,5-10,20-10,34"/>
+            <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M70,74c4-7,12-10,19-6c5,3,8,9,6,15c-3,8-12,12-20,9c-6-2-8-11-5-18z"/>
+          </g>
+          <!-- Right Arm -->
+          <g class="yeti-armR" id="yetiArmR">
+            <path fill="#ddf1fa" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M173.5,148c0-32-18-62-56-68c-9-1-16,5-14,14c2,9,11,15,19,20c8,5,10,20,10,34"/>
+            <path fill="#fff" stroke="#3a5e77" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M130,74c-4-7-12-10-19-6c-5,3-8,9-6,15c3,8,12,12,20,9c6-2,8-11,5-18z"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="yeti-inputGroup">
+      <label class="yeti-label" for="fakeEmail">Email</label>
+      <input class="yeti-input" type="text" id="fakeEmail" placeholder="email@domain.com" autocomplete="off">
+    </div>
+
+    <div class="yeti-inputGroup">
+      <label class="yeti-label" for="pinInput">Password / 6-Digit PIN</label>
+      <label class="yeti-showPwd" for="showPinCheck">
+        <input id="showPinCheck" type="checkbox" onchange="togglePinVisibility(this)"> Show
+      </label>
+      <input class="yeti-input" type="password" inputmode="numeric" maxlength="6" id="pinInput" placeholder="• • • • • •" autocomplete="off" style="letter-spacing:6px;">
+    </div>
+
+    <button id="pinBtn" class="yeti-btn" type="submit">Log in</button>
+    <p id="pinError"></p>
+  </form>
 </div>
 
 <script>
 const DB_URL = "https://shan-quotation-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// Yeti interactive eye & arm animations
+(function(){
+  const emailEl = document.getElementById("fakeEmail");
+  const pinEl = document.getElementById("pinInput");
+  const eyes = document.getElementById("yetiEyes");
+  const brows = document.getElementById("yetiBrows");
+  const armL = document.getElementById("yetiArmL");
+  const armR = document.getElementById("yetiArmR");
+  const showCheck = document.getElementById("showPinCheck");
+
+  function lookAtText(len){
+    const maxLen = 22;
+    const ratio = Math.min(len / maxLen, 1);
+    const x = -5 + (ratio * 10);
+    const y = 2;
+    if(eyes) eyes.style.transform = `translate(${x}px, ${y}px)`;
+    if(brows) brows.style.transform = `translate(${x * 0.6}px, ${y * 0.4}px)`;
+  }
+
+  function resetFace(){
+    if(eyes) eyes.style.transform = "translate(0px, 0px)";
+    if(brows) brows.style.transform = "translate(0px, 0px)";
+    if(armL) armL.classList.remove("cover");
+    if(armR) { armR.classList.remove("cover"); armR.classList.remove("peek"); }
+  }
+
+  function coverEyes(){
+    if(armL) armL.classList.add("cover");
+    if(armR){
+      armR.classList.add("cover");
+      if(showCheck && showCheck.checked){
+        armR.classList.add("peek");
+      } else {
+        armR.classList.remove("peek");
+      }
+    }
+  }
+
+  if(emailEl){
+    emailEl.addEventListener("focus", () => { resetFace(); lookAtText(emailEl.value.length); });
+    emailEl.addEventListener("input", () => lookAtText(emailEl.value.length));
+    emailEl.addEventListener("blur", resetFace);
+  }
+  if(pinEl){
+    pinEl.addEventListener("focus", coverEyes);
+    pinEl.addEventListener("blur", resetFace);
+  }
+
+  window.togglePinVisibility = function(cb){
+    if(!pinEl) return;
+    pinEl.type = cb.checked ? "text" : "password";
+    if(document.activeElement === pinEl || (armL && armL.classList.contains("cover"))){
+      if(cb.checked){
+        armR.classList.add("peek");
+      } else {
+        armR.classList.remove("peek");
+      }
+    }
+  };
+})();
 
 async function verifyPin() {
   const pin = document.getElementById("pinInput").value.trim();
@@ -234,7 +397,7 @@ async function verifyPin() {
     errEl.textContent = "Internet check karein aur dobara try karein.";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Unlock App";
+    btn.textContent = "Log in";
   }
 }
 </script>
@@ -312,10 +475,10 @@ var IC={
 function ic(n,s,w){s=s||18;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 
 function blankDoc(type,n){
-  var prefix = type==='bill'?'INV-':'QT-';
+  var prefix = type==='bill'?'INV-':'Quote-';
   return {id:uid(),type:type||'quote',no:prefix+String(n).padStart(3,'0'),status:type==='bill'?'Billed':'Pending',
     date:today(),valid:type==='bill'?'':addDays(7),cust:{name:'',phone:'',addr:''},
-    items:[{d:'',q:1,r:0}],disc:0,gst:0,notes:type==='bill'?'Thank you for your business!':'Valid for 7 days. 50% advance to confirm.',lock:null,pays:[]}
+    items:[{d:'',u:'Quantity',q:1,r:0}],disc:0,gst:0,notes:type==='bill'?'Thank you for your business!':'We hope you find our offer to be in line with your requirement.',lock:null,pays:[]}
 }
 function seedStock(){return [
   {id:uid(),name:'LED Tube Light 20W',qty:120,sold:20,rate:220,low:10},
@@ -336,7 +499,16 @@ if(!S.stock)S.stock=seedStock();
 if(!S.stockLog)S.stockLog=[];
 if(!S.seqQ)S.seqQ=S.quotes.length||1;
 if(!S.seqB)S.seqB=0;
-S.quotes.forEach(function(q){if(!q.type)q.type='quote';if(!q.status)q.status=(q.type==='bill'?'Billed':'Pending')});
+if(!S.biz)S.biz={name:'SHANKH LIVE ENTERPRISES',person:'',phone:'',email:'',addr:'',gstin:'',logo:''};
+if(S.biz.person===undefined)S.biz.person='';
+if(S.biz.email===undefined)S.biz.email='';
+if(S.biz.logo===undefined)S.biz.logo='';
+if(!S.bank)S.bank={name:'',holder:'',acc:'',ifsc:''};
+S.quotes.forEach(function(q){
+  if(!q.type)q.type='quote';
+  if(!q.status)q.status=(q.type==='bill'?'Billed':'Pending');
+  if(Array.isArray(q.items))q.items.forEach(function(it){if(it.u===undefined)it.u='Quantity'});
+});
 
 /* ---------- Firebase Cloud Sync (Multi-User) ---------- */
 var db=null, auth=null, currentUser=null, fbStatus='local', fbTimer=null, CLIENT_ID=uid();
@@ -460,6 +632,7 @@ function go(n,s){confirmDel=null;draft=null;lockErr='';nav=n;sub=s||'list';rende
 function render(){
   var st=stockStats(),lowN=st.low.length;
   $('#hname').textContent=S.biz.name||'SHANKH LIVE ENTERPRISES';
+  if(S.biz.logo){document.querySelectorAll('.logo').forEach(function(el){el.style.backgroundImage='url("'+S.biz.logo+'")';});}
   var hd=$('#hdate'); if(hd) hd.textContent=todayLabel();
   renderSyncPill();
 
@@ -579,7 +752,7 @@ function vStock(){
   }).join('');
   var rows=S.stock.map(function(i){
     var low=(+i.qty||0)<=(+i.low||0);
-    return '<div class="srow"><div class="h"><div><b>'+esc(i.name)+'</b><div class="small muted num">Available: '+i.qty+' • Sold: '+i.sold+' • Rate: '+inr0(i.rate)+'</div></div><span class="pill '+(low?'warn':'good')+'">'+(low?'Low':'OK')+'</span></div>'+
+    return '<div class="srow"><div class="h"><div class="clickable-name" data-act="stockhist" data-v="'+i.id+'"><div><b>'+esc(i.name)+'</b> <span class="small" style="color:var(--blue);font-weight:600">(History →)</span><div class="small muted num">Available: '+i.qty+' • Sold: '+i.sold+' • Rate: '+inr0(i.rate)+'</div></div></div><span class="pill '+(low?'warn':'good')+'">'+(low?'Low':'OK')+'</span></div>'+
       '<div class="act"><input id="sn-'+i.id+'" type="number" min="1" value="1"><button class="btn sm" data-act="stockadd" data-v="'+i.id+'">+ Add</button><button class="btn sm" data-act="stocksell" data-v="'+i.id+'">Sell</button><button class="btn sm" data-act="stockdel" data-v="'+i.id+'">'+(confirmDel===i.id?'Confirm':'Delete')+'</button></div></div>';
   }).join('');
   var statusMsg=st.low.length>0
@@ -625,8 +798,10 @@ function stockOpts(){return S.stock.length?'<option value="">Stock se chuno...</
 function vEdit(q){
   var isBill=q.type==='bill';
   var items=q.items.map(function(it,i){
-    return '<div class="item"><label class="d">Item '+(i+1)+'<input data-item="'+i+'" data-k="d" value="'+esc(it.d)+'" placeholder="Description"><select data-pick="'+i+'">'+stockOpts()+'</select></label>'+
+    var uVal=it.u||'Quantity';
+    return '<div class="item"><label class="d">Item '+(i+1)+' (Enter se nayi line / specs likhein)<textarea class="desc-in" data-item="'+i+'" data-k="d" placeholder="e.g. POE/IP Dome Camera 2MP\n1. Ultra HD Video\n2. Built-in Mic">'+esc(it.d)+'</textarea><select data-pick="'+i+'">'+stockOpts()+'</select></label>'+
       '<label>Qty<input data-item="'+i+'" data-k="q" type="number" step="any" value="'+esc(it.q)+'"></label>'+
+      '<label>Unit<select data-item="'+i+'" data-k="u"><option'+(uVal==='Quantity'?' selected':'')+'>Quantity</option><option'+(uVal==='Pcs'?' selected':'')+'>Pcs</option><option'+(uVal==='Mtr'?' selected':'')+'>Mtr</option><option'+(uVal==='Set'?' selected':'')+'>Set</option><option'+(uVal==='Nos'?' selected':'')+'>Nos</option><option'+(uVal===''?' selected':'')+' value="">(None)</option></select></label>'+
       '<label>Rate (₹)<input data-item="'+i+'" data-k="r" type="number" step="any" value="'+(it.r===0?'':esc(it.r))+'" placeholder="0"></label>'+
       '<div class="amt num" id="amt'+i+'">'+inr((+it.q||0)*(+it.r||0))+'</div>'+
       '<button class="btn x" data-act="rmitem" data-v="'+i+'"'+(q.items.length<2?' disabled':'')+'>×</button></div>';
@@ -653,8 +828,8 @@ function totals(){
 /* ---------- PREVIEW ---------- */
 function vPreview(q){
   var c=calc(q), isBill=q.type==='bill';
-  var rows=q.items.filter(function(i){return i.d||+i.r}).map(function(i,n){return '<tr><td>'+(n+1)+'</td><td>'+esc(i.d)+'</td><td class="r num">'+(+i.q||0)+'</td><td class="r num">'+inr(i.r)+'</td><td class="r num">'+inr((+i.q||0)*(+i.r||0))+'</td></tr>'}).join('');
-  return '<div class="row"><button class="btn sm" data-act="backhome">← Back</button><button class="btn wa sm" data-act="wa" data-v="'+q.id+'">'+ic('wa',15)+' WhatsApp</button><button class="btn sm" data-act="copyq" data-v="'+q.id+'">Copy Text</button><button class="btn sm" data-act="editq" data-v="'+q.id+'">Edit</button>'+
+  var rows=q.items.filter(function(i){return i.d||+i.r}).map(function(i,n){return '<tr><td>'+(n+1)+'</td><td style="white-space:pre-line">'+esc(i.d)+'</td><td class="r num">'+(+i.q||0)+(i.u?'<div class="small muted">'+esc(i.u)+'</div>':'')+'</td><td class="r num">'+inr(i.r)+'</td><td class="r num">'+inr((+i.q||0)*(+i.r||0))+'</td></tr>'}).join('');
+  return '<div class="row"><button class="btn sm" data-act="backhome">← Back</button><button class="btn primary sm" data-act="docpdf" data-v="'+q.id+'">Print / PDF (A4)</button><button class="btn wa sm" data-act="wa" data-v="'+q.id+'">'+ic('wa',15)+' WhatsApp</button><button class="btn sm" data-act="copyq" data-v="'+q.id+'">Copy Text</button><button class="btn sm" data-act="editq" data-v="'+q.id+'">Edit</button>'+
     (!isBill?'<button class="btn good sm" data-act="makebill" data-v="'+q.id+'">Make Bill</button>':'<button class="btn good sm" data-act="paynow" data-v="'+q.id+'">Collect Pay</button>')+
     '<button class="btn danger sm" data-act="deldoc" data-v="'+q.id+'">'+(confirmDel===q.id?'Confirm Delete':'Delete')+'</button></div>'+
     '<div class="doc"><div class="head"><div class="brand"><div class="logo"></div><div><b>'+esc(S.biz.name||'Shan')+'</b><div class="small muted">'+[S.biz.addr,S.biz.phone,S.biz.gstin?'GSTIN '+S.biz.gstin:''].filter(Boolean).map(esc).join(' · ')+'</div></div></div>'+
@@ -693,7 +868,26 @@ function drawQR(q){var b=$('#qrbox');if(!b||!S.upi.id||typeof QRCode==='undefine
 function vMore(){
   var fbRaw=localStorage.getItem(FB_KEY)||'';
   return '<div class="bk-bar '+(fbStatus==='online'?'ok':'')+'"><span>'+(fbStatus==='online'?'Auto-saved to Firebase Cloud':'Saved on this device only')+'</span><button class="btn sm" data-act="exportfile">Backup Now</button></div>'+
-    '<div class="card"><h2>Business Details</h2><div class="grid2"><label>Business Name<input data-s="biz" data-f="name" value="'+esc(S.biz.name)+'"></label><label>Phone<input data-s="biz" data-f="phone" value="'+esc(S.biz.phone)+'"></label><label>Address<input data-s="biz" data-f="addr" value="'+esc(S.biz.addr)+'"></label><label>GSTIN<input data-s="biz" data-f="gstin" value="'+esc(S.biz.gstin)+'"></label></div></div>'+
+    '<div class="card"><h2>Business Details (Ek baar save karein)</h2>'+
+      '<div class="grid2">'+
+        '<label>Business Name<input data-s="biz" data-f="name" value="'+esc(S.biz.name||'')+'" placeholder="e.g. SHANKH LIVE ENTERPRISES"></label>'+
+        '<label>Contact Person<input data-s="biz" data-f="person" value="'+esc(S.biz.person||'')+'" placeholder="e.g. PR SINGH"></label>'+
+        '<label>Phone<input data-s="biz" data-f="phone" value="'+esc(S.biz.phone||'')+'" placeholder="e.g. 8392900949"></label>'+
+        '<label>Email<input data-s="biz" data-f="email" value="'+esc(S.biz.email||'')+'" placeholder="e.g. shankhlive@gmail.com"></label>'+
+        '<label>GSTIN<input data-s="biz" data-f="gstin" value="'+esc(S.biz.gstin||'')+'" placeholder="e.g. 09ALGPT6922K1ZH"></label>'+
+        '<label>Company Logo (Photo chunein)<input id="biz-logo-file" type="file" accept="image/*" style="padding:6px;font-size:.8rem"></label>'+
+      '</div>'+
+      '<label>Address<textarea data-s="biz" data-f="addr" placeholder="Full address with PIN code">'+esc(S.biz.addr||'')+'</textarea></label>'+
+      (S.biz.logo?'<div class="row"><img src="'+S.biz.logo+'" alt="Logo" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--line)"><button class="btn danger sm" data-act="rmlogo">Remove Logo</button></div>':'')+
+    '</div>'+
+    '<div class="card"><h2>Bank / Payment Instructions (PDF ke liye)</h2>'+
+      '<div class="grid2">'+
+        '<label>Bank Name<input data-s="bank" data-f="name" value="'+esc((S.bank&&S.bank.name)||'')+'" placeholder="e.g. Punjab National Bank"></label>'+
+        '<label>Account Holder Name<input data-s="bank" data-f="holder" value="'+esc((S.bank&&S.bank.holder)||'')+'" placeholder="e.g. SHANKH LIVE ENTERPRISES"></label>'+
+        '<label>Account Number<input data-s="bank" data-f="acc" value="'+esc((S.bank&&S.bank.acc)||'')+'" placeholder="A/C Number"></label>'+
+        '<label>IFSC Code<input data-s="bank" data-f="ifsc" value="'+esc((S.bank&&S.bank.ifsc)||'')+'" placeholder="e.g. PUNB0777000"></label>'+
+      '</div>'+
+    '</div>'+
     '<div class="card"><h2>Firebase Cloud Sync (Free Tier)</h2><p class="small muted">Apna Firebase project ka JSON config yahan paste karke save karo, phir sara data cloud par auto-sync hoga.</p><textarea id="fb-cfg" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"..."}\'>'+esc(fbRaw)+'</textarea><div class="row"><button class="btn primary sm" data-act="savefb">Save &amp; Connect</button><button class="btn sm" data-act="clearfb">Disconnect</button>'+'</div></div>'+
     '<div class="card"><h2>Manual Backup &amp; Restore</h2><div class="row"><button class="btn sm" data-act="exportfile">Download Backup File</button><button class="btn sm" data-act="export">Copy Backup Text</button></div><label>Restore Backup<textarea id="bk-text" placeholder="Paste backup JSON here"></textarea></label><div class="row"><button class="btn sm" data-act="restore">Restore Data</button><button class="btn danger sm" data-act="reset">'+(confirmDel==='reset'?'Confirm Reset':'Reset All')+'</button></div></div>';
 }
@@ -762,6 +956,7 @@ document.addEventListener('click',function(e){
           stItem.qty=r2((+stItem.qty||0)-take);
           stItem.sold=r2((+stItem.sold||0)+take);
           bill.deducted.push({id:stItem.id,qty:take});
+          addStockLog(stItem.id,stItem.name,'bill',take,'Bill '+bill.no+' • '+(bill.cust.name||'Customer'));
           deducted+=take;
         }
       }
@@ -782,6 +977,7 @@ document.addEventListener('click',function(e){
             if(stItem&&dd.qty>0){
               stItem.qty=r2((+stItem.qty||0)+dd.qty);
               stItem.sold=r2(Math.max(0,(+stItem.sold||0)-dd.qty));
+              addStockLog(stItem.id,stItem.name,'restore',dd.qty,'Bill '+target.no+' deleted (Restored)');
               restored+=dd.qty;
             }
           });
@@ -810,7 +1006,9 @@ document.addEventListener('click',function(e){
       go(wasBill?'bills':'home','list');
     }else{confirmDel=v;render()}
   }
-  else if(a==='additem'){q.items.push({d:'',q:1,r:0});save();render()}
+  else if(a==='additem'){q.items.push({d:'',u:'Quantity',q:1,r:0});save();render()}
+  else if(a==='docpdf'){var dq=S.quotes.find(function(x){return x.id===v});if(dq)printDocPDF(dq)}
+  else if(a==='rmlogo'){S.biz.logo='';save();render();toast('Logo removed')}
   else if(a==='rmitem'){if(q.items.length>1){q.items.splice(+v,1);save();render()}}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
@@ -821,14 +1019,25 @@ document.addEventListener('click',function(e){
   }
   else if(a==='addstock'){
     var nm=$('#st-name').value.trim();if(!nm){toast('Naam daalo');return}
-    S.stock.unshift({id:uid(),name:nm,qty:Math.max(0,Math.floor(+$('#st-qty').value||0)),sold:0,rate:r2($('#st-rate').value),low:Math.max(0,Math.floor(+$('#st-low').value||0))});
+    var nQty=Math.max(0,Math.floor(+$('#st-qty').value||0));
+    var newItem={id:uid(),name:nm,qty:nQty,sold:0,rate:r2($('#st-rate').value),low:Math.max(0,Math.floor(+$('#st-low').value||0))};
+    S.stock.unshift(newItem);
+    if(nQty>0)addStockLog(newItem.id,newItem.name,'add',nQty,'Opening stock added');
     save();render();toast('Item added');
   }
   else if(a==='stockadd'||a==='stocksell'){
     var it=S.stock.find(function(x){return x.id===v}),nq=Math.floor(+$('#sn-'+v).value||0);if(!it||nq<1)return;
-    if(a==='stockadd')it.qty+=nq;else{if(nq>it.qty){toast('Kam stock hai');return}it.qty-=nq;it.sold+=nq}
+    if(a==='stockadd'){
+      it.qty+=nq;
+      addStockLog(it.id,it.name,'add',nq,'Manual stock added');
+    }else{
+      if(nq>it.qty){toast('Kam stock hai');return}
+      it.qty-=nq;it.sold+=nq;
+      addStockLog(it.id,it.name,'sell',nq,'Manual sale / counter');
+    }
     save();render();
   }
+  else if(a==='stockhist'){openStockHistory(v)}
   else if(a==='stockdel'){if(confirmDel===v){S.stock=S.stock.filter(function(x){return x.id!==v});confirmDel=null;save()}else confirmDel=v;render()}
   else if(a==='export'){copy(JSON.stringify(S))}
   else if(a==='exportfile'){
@@ -860,13 +1069,14 @@ document.addEventListener('input',function(e){
   }
   if(t.dataset.item!==undefined){
     var q=cur(),it=q.items[+t.dataset.item],k=t.dataset.k;
-    it[k]=(k==='d')?t.value:(t.value===''?'':+t.value);
+    it[k]=(k==='d'||k==='u')?t.value:(t.value===''?'':+t.value);
     var el=$('#amt'+t.dataset.item);if(el)el.textContent=inr((+it.q||0)*(+it.r||0));
     save();totals();return;
   }
   if(t.dataset.s){
-    var o=t.dataset.s==='biz'?S.biz:S.upi;o[t.dataset.f]=t.value;save();
-    if(t.dataset.s==='biz')$('#hname').textContent=S.biz.name||'Shan';
+    if(t.dataset.s==='bank'&&!S.bank)S.bank={name:'',holder:'',acc:'',ifsc:''};
+    var o=t.dataset.s==='biz'?S.biz:(t.dataset.s==='bank'?S.bank:S.upi);o[t.dataset.f]=t.value;save();
+    if(t.dataset.s==='biz'&&t.dataset.f==='name')$('#hname').textContent=S.biz.name||'Shan';
     return;
   }
   if(t.dataset.f){
@@ -879,12 +1089,58 @@ document.addEventListener('input',function(e){
 
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id==='biz-logo-file'&&t.files&&t.files[0]){
+    var rd=new FileReader();
+    rd.onload=function(ev){S.biz.logo=ev.target.result;save();render();toast('Logo saved!')};
+    rd.readAsDataURL(t.files[0]);
+    return;
+  }
+  if(t.dataset.item!==undefined&&t.dataset.k==='u'){
+    var qi=cur();if(qi&&qi.items[+t.dataset.item]){qi.items[+t.dataset.item].u=t.value;save();}
+    return;
+  }
   if(t.dataset.pick!==undefined&&t.value){
     var s=S.stock.find(function(x){return x.id===t.value}),q=cur(),it=q.items[+t.dataset.pick];
     if(s&&it){it.d=s.name;it.r=s.rate;if(!(+it.q))it.q=1;save();render()}
   }
 });
 
+
+/* ---------- STOCK ITEM HISTORY ---------- */
+function addStockLog(itemId, itemName, type, qty, note){
+  if(!S.stockLog)S.stockLog=[];
+  S.stockLog.unshift({
+    id:uid(),
+    itemId:itemId,
+    itemName:itemName||'',
+    type:type, // 'add', 'sell', 'bill', 'restore'
+    qty:r2(qty),
+    note:note||'',
+    date:today(),
+    time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+  });
+}
+function openStockHistory(itemId){
+  var item=S.stock.find(function(x){return x.id===itemId});
+  if(!item)return;
+  var logs=(S.stockLog||[]).filter(function(l){
+    return l.itemId===itemId || (l.itemName&&l.itemName.toLowerCase()===(item.name||'').toLowerCase());
+  });
+  var rows=logs.map(function(l){
+    var isAdd=(l.type==='add'||l.type==='restore');
+    var label=l.type==='add'?'Stock Added':(l.type==='restore'?'Stock Returned':(l.type==='bill'?'Sold (Bill)':'Manual Sale'));
+    return '<div class="sh-row">'+
+      '<div><b>'+esc(label)+'</b><div class="small muted">'+esc(l.note||'—')+'</div><div class="small muted">'+fd(l.date)+(l.time?' • '+esc(l.time):'')+'</div></div>'+
+      '<div class="sh-qty '+(isAdd?'add':'sub')+'">'+(isAdd?'+':'−')+l.qty+'</div>'+
+    '</div>';
+  }).join('');
+  var m=$('#qr-modal'); if(!m)return;
+  m.innerHTML='<div class="qrsheet">'+
+    '<div class="ph"><div><h2>'+esc(item.name)+'</h2><p class="num">Available: <b>'+item.qty+'</b> • Sold: <b>'+item.sold+'</b> • Rate: '+inr0(item.rate)+'</p></div><button class="btn sm" data-act="qrclose">Band karein</button></div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto">'+(rows||'<div class="empty">Is item ki abhi koi add/sell history record nahi hui hai.<br>Aage se jab bhi Add, Sell ya Bill banega, yahan poora record dikhega.</div>')+'</div>'+
+  '</div>';
+  m.hidden=false;
+}
 
 /* ---------- QUICK QR SHEET (NPCI-safe) ---------- */
 var qrFreeAmt='', qrFreeLock=false;
@@ -1050,6 +1306,63 @@ function printReceiptPDF(q, idx){
   var w=window.open('','_blank');
   if(!w){toast('Popup blocked hai. Browser permission allow karein.');return;}
   w.document.open(); w.document.write(html); w.document.close();
+}
+
+
+
+function printDocPDF(q){
+  var c=calc(q), isBill=q.type==='bill';
+  var bk=S.bank||{};
+  var rows=q.items.filter(function(i){return i.d||+i.r}).map(function(i,n){
+    return '<tr><td class="c">'+(n+1)+'</td><td class="desc">'+esc(i.d)+'</td><td class="c">'+(+i.q||0)+(i.u?'<br><span class="unit">'+esc(i.u)+'</span>':'')+'</td><td class="r">'+r2(i.r).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="r">'+r2((+i.q||0)*(+i.r||0)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>';
+  }).join('');
+  var logoHtml=S.biz.logo?'<img src="'+S.biz.logo+'" style="width:68px;height:68px;object-fit:contain;border-radius:6px;margin-right:12px">':'';
+  var bankHtml=(bk.name||bk.acc||bk.ifsc)?(
+    '<div class="bank"><h4>PAYMENT INSTRUCTIONS</h4>'+
+    (bk.name?'<div><b>'+esc(bk.name)+'</b></div>':'')+
+    (bk.holder?'<div>Account holder - '+esc(bk.holder)+'</div>':'')+
+    (bk.acc?'<div>A/C NO - '+esc(bk.acc)+'</div>':'')+
+    (bk.ifsc?'<div>IFSC CODE - '+esc(bk.ifsc)+'</div>':'')+
+    '</div>'
+  ):'<div></div>';
+  var pDate=q.date?q.date.split('-').reverse().join('-'):'';
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(q.no)+'</title>'+
+    '<style>@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:0;padding:16px;font-size:12.5px;line-height:1.4}'+
+    '.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #15366B;padding-bottom:10px;margin-bottom:14px}'+
+    '.biz{display:flex;align-items:flex-start;max-width:65%}.biz h1{margin:0 0 3px;font-size:18px;color:#0F1838;letter-spacing:.02em}.biz div{font-size:11.5px;color:#333;white-space:pre-line}'+
+    '.meta{text-align:right;font-size:12px}.meta h2{margin:0 0 6px;font-size:19px;color:#15366B;text-transform:uppercase;letter-spacing:.04em}'+
+    '.meta table{border-collapse:collapse;margin-left:auto}.meta td{padding:3px 8px;border:1px solid #888;font-size:11.5px}'+
+    '.to-box{margin-bottom:10px}.to-box b{font-size:13px}.greet{margin:8px 0 12px;font-size:12px}'+
+    'table.items{width:100%;border-collapse:collapse;margin-bottom:14px}'+
+    'table.items th{background:#15366B;color:#fff;padding:7px 6px;font-size:11px;text-transform:uppercase;border:1px solid #15366B}'+
+    'table.items td{padding:7px 6px;border:1px solid #999;vertical-align:top;font-size:12px}'+
+    'table.items td.desc{white-space:pre-line}table.items td.c{text-align:center}table.items td.r{text-align:right;white-space:nowrap}'+
+    '.unit{font-size:10px;color:#555}'+
+    '.tot-row td{font-weight:700;background:#F5F7FD;font-size:13px}'+
+    '.footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;gap:20px;page-break-inside:avoid}'+
+    '.bank{font-size:11.5px;line-height:1.5;border:1px solid #CCC;padding:10px 14px;border-radius:6px;min-width:240px}.bank h4{margin:0 0 5px;color:#15366B;font-size:12px}'+
+    '.sig{text-align:right;font-size:12px}.sig .sp{height:48px}.noprint{text-align:center;margin-top:18px}@media print{.noprint{display:none}body{padding:0}}</style></head><body>'+
+    '<div class="hdr-top"><div class="biz">'+logoHtml+'<div><h1>'+esc(S.biz.name||'SHANKH LIVE ENTERPRISES')+'</h1>'+
+      (S.biz.person?'<div><b>'+esc(S.biz.person)+'</b></div>':'')+
+      (S.biz.addr?'<div>'+esc(S.biz.addr)+'</div>':'')+
+      (S.biz.email?'<div>'+esc(S.biz.email)+'</div>':'')+
+      (S.biz.phone?'<div>'+esc(S.biz.phone)+'</div>':'')+
+      (S.biz.gstin?'<div><b>GSTIN:</b> '+esc(S.biz.gstin)+'</div>':'')+
+    '</div></div><div class="meta"><h2>'+(isBill?'TAX INVOICE':'Quotation')+'</h2><table><tr><td><b>'+(isBill?'Invoice#':'Quotation#')+'</b></td><td>'+esc(q.no)+'</td></tr><tr><td><b>Date:</b></td><td>'+esc(pDate)+'</td></tr></table></div></div>'+
+    '<div class="to-box">To,<br><b>'+esc(q.cust.name||'—')+'</b>'+(q.cust.addr?'<br>'+esc(q.cust.addr):'')+(q.cust.phone?'<br>Ph: '+esc(q.cust.phone):'')+'</div>'+
+    '<div class="greet">Dear Sir/Mam,<br>Thank you for your valuable inquiry. We are pleased to quote as below:</div>'+
+    '<table class="items"><thead><tr><th style="width:32px">#</th><th>DESCRIPTION</th><th style="width:74px">QTY</th><th style="width:92px">PRICE</th><th style="width:100px">TOTAL</th></tr></thead><tbody>'+rows+
+      (c.disc?'<tr><td colspan="4" class="r">Discount</td><td class="r">-'+r2(c.disc).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>':'')+
+      (q.gst?'<tr><td colspan="4" class="r">GST ('+q.gst+'%)</td><td class="r">'+r2(c.gst).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>':'')+
+      '<tr class="tot-row"><td colspan="4" class="r">GRAND TOTAL</td><td class="r">₹'+r2(c.total).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>'+
+    '</tbody></table>'+
+    (q.notes?'<div style="font-size:11.5px;margin-bottom:10px;white-space:pre-line">'+esc(q.notes)+'</div>':'')+
+    '<div class="footer">'+bankHtml+'<div class="sig">For, <b>'+esc(S.biz.name||'SHANKH LIVE ENTERPRISES')+'</b><div class="sp"></div><b>AUTHORIZED SIGNATURE</b></div></div>'+
+    '<div class="noprint"><button onclick="window.print()" style="padding:10px 22px;font-size:15px;font-weight:700;background:#15366B;color:#fff;border:0;border-radius:10px;cursor:pointer">Save as PDF / Print A4</button></div>'+
+    '</body></html>';
+  var w=window.open('','_blank');
+  if(!w){toast('Popup blocked hai. Browser permission allow karein.');return;}
+  w.document.open();w.document.write(html);w.document.close();
 }
 
 
