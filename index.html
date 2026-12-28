@@ -558,18 +558,26 @@ function initFirebase(){
     });
   }catch(e){fbStatus='error'}
 }
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(immediate){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Phone storage full! Logo chhota karein.');}
   var ref=userDocRef();
   if(ref&&fbStatus==='online'){
     clearTimeout(fbTimer);
-    fbTimer=setTimeout(function(){
+    var doSave=function(){
       ref.set({
         payload:S,
         clientId:CLIENT_ID,
         updatedAt:new Date().toISOString()
-      }).catch(function(){});
-    },800);
+      }).then(function(){
+        if(immediate)toast('Saved to Cloud!');
+      }).catch(function(err){
+        toast('Cloud save error: '+(err&&err.message?err.message:'Size limit/network'));
+      });
+    };
+    if(immediate)doSave();
+    else fbTimer=setTimeout(doSave,800);
+  }else if(immediate){
+    toast('Saved on this device!');
   }
 }
 function todayLabel(){
@@ -879,6 +887,7 @@ function vMore(){
       '</div>'+
       '<label>Address<textarea data-s="biz" data-f="addr" placeholder="Full address with PIN code">'+esc(S.biz.addr||'')+'</textarea></label>'+
       (S.biz.logo?'<div class="row"><img src="'+S.biz.logo+'" alt="Logo" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--line)"><button class="btn danger sm" data-act="rmlogo">Remove Logo</button></div>':'')+
+      '<button class="btn primary sm" data-act="savedetails" style="align-self:flex-start">Save Business Details</button>'+
     '</div>'+
     '<div class="card"><h2>Bank / Payment Instructions (PDF ke liye)</h2>'+
       '<div class="grid2">'+
@@ -887,6 +896,7 @@ function vMore(){
         '<label>Account Number<input data-s="bank" data-f="acc" value="'+esc((S.bank&&S.bank.acc)||'')+'" placeholder="A/C Number"></label>'+
         '<label>IFSC Code<input data-s="bank" data-f="ifsc" value="'+esc((S.bank&&S.bank.ifsc)||'')+'" placeholder="e.g. PUNB0777000"></label>'+
       '</div>'+
+      '<button class="btn primary sm" data-act="savedetails" style="align-self:flex-start">Save Bank Details</button>'+
     '</div>'+
     '<div class="card"><h2>Firebase Cloud Sync (Free Tier)</h2><p class="small muted">Apna Firebase project ka JSON config yahan paste karke save karo, phir sara data cloud par auto-sync hoga.</p><textarea id="fb-cfg" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"..."}\'>'+esc(fbRaw)+'</textarea><div class="row"><button class="btn primary sm" data-act="savefb">Save &amp; Connect</button><button class="btn sm" data-act="clearfb">Disconnect</button>'+'</div></div>'+
     '<div class="card"><h2>Manual Backup &amp; Restore</h2><div class="row"><button class="btn sm" data-act="exportfile">Download Backup File</button><button class="btn sm" data-act="export">Copy Backup Text</button></div><label>Restore Backup<textarea id="bk-text" placeholder="Paste backup JSON here"></textarea></label><div class="row"><button class="btn sm" data-act="restore">Restore Data</button><button class="btn danger sm" data-act="reset">'+(confirmDel==='reset'?'Confirm Reset':'Reset All')+'</button></div></div>';
@@ -1008,7 +1018,8 @@ document.addEventListener('click',function(e){
   }
   else if(a==='additem'){q.items.push({d:'',u:'Quantity',q:1,r:0});save();render()}
   else if(a==='docpdf'){var dq=S.quotes.find(function(x){return x.id===v});if(dq)printDocPDF(dq)}
-  else if(a==='rmlogo'){S.biz.logo='';save();render();toast('Logo removed')}
+  else if(a==='rmlogo'){S.biz.logo='';save(true);render();}
+  else if(a==='savedetails'){save(true);}
   else if(a==='rmitem'){if(q.items.length>1){q.items.splice(+v,1);save();render()}}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
@@ -1091,7 +1102,20 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='biz-logo-file'&&t.files&&t.files[0]){
     var rd=new FileReader();
-    rd.onload=function(ev){S.biz.logo=ev.target.result;save();render();toast('Logo saved!')};
+    rd.onload=function(ev){
+      var img=new Image();
+      img.onload=function(){
+        var max=250, w=img.width, h=img.height;
+        if(w>h&&w>max){h=Math.round(h*max/w);w=max;}
+        else if(h>max){w=Math.round(w*max/h);h=max;}
+        var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        var ctx=cv.getContext('2d'); ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        S.biz.logo=cv.toDataURL('image/jpeg',0.82);
+        save(true); render();
+      };
+      img.src=ev.target.result;
+    };
     rd.readAsDataURL(t.files[0]);
     return;
   }
