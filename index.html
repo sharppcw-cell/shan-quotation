@@ -423,7 +423,7 @@ async function verifyPin() {
 <div class="nav"><nav aria-label="Main" id="nav"></nav></div>
 <div id="toast" class="toast" hidden></div>
 <div id="qr-modal" class="qrmodal" hidden></div>
-<div id="auth-modal" class="qrmodal" style="z-index:50;align-items:center" hidden>
+<div id="auth-modal" class="qrmodal" style="z-index:50;align-items:center" hidden></div>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
@@ -553,7 +553,7 @@ function initFirebase(){
         currentUser=null;
         fbStatus='local';
         renderSyncPill();
-        if(m)m.hidden=false;
+        if(m)m.hidden=true;
       }
     });
   }catch(e){fbStatus='error'}
