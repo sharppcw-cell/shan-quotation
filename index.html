@@ -145,12 +145,38 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .sec-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
 .sec-head h2{font-size:1.1rem;color:var(--ink)}
 .sec-head button{border:0;background:transparent;color:var(--blue);font:600 .84rem var(--font-body);cursor:pointer}
-.qcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:border-color .25s ease}
+.qcard.st-approved{border-color:#93C5FD}
+.qcard.st-clear{border-color:#86EFAC}
 .qcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.qcard-top b{font-family:var(--font-display);font-size:1.1rem}
-.qcard-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
-.qcard-amt{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--ink)}
-.qcard-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.qcard-top b{font-family:var(--font-display);font-size:1.06rem}
+.qcard-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.qcard-amt{font-family:var(--font-display);font-size:1.02rem;font-weight:700;color:var(--ink)}
+.qcard-btns{display:flex;align-items:center;gap:6px;margin-top:2px}
+.qcard-btns .btn{min-height:33px;padding:6px 10px;font-size:.78rem;border-radius:10px;gap:4px}
+.qcard-btns .btn svg{width:14px;height:14px;flex:none}
+.btn.del-icon{margin-left:auto;width:33px;padding:0;color:var(--bad);background:#FEF2F2;border-color:#FECACA}
+.btn.del-icon.confirm{width:auto;padding:0 10px;background:var(--bad);color:#fff;border-color:var(--bad);animation:popConfirm .2s ease}
+@keyframes popConfirm{0%{transform:scale(.9)}100%{transform:scale(1)}}
+
+/* Compact Animated Status Pill */
+.status-btn{border:0;outline:none;cursor:pointer;padding:4px 10px;min-width:92px;border-radius:99px;font:700 .74rem var(--font-body);display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease,color .25s ease,box-shadow .25s ease,transform .14s cubic-bezier(.34,1.56,.64,1)}
+.status-btn:active{transform:scale(.90)}
+.status-btn.pending{background:#FFF0D6;color:#A85A06;box-shadow:0 1px 6px rgba(168,90,6,.14)}
+.status-btn.approved{background:#E0ECFF;color:#1D4ED8;box-shadow:0 1px 6px rgba(29,78,216,.16)}
+.status-btn.clear{background:#DDF6E9;color:#0C8A52;box-shadow:0 1px 6px rgba(12,138,82,.18)}
+.status-btn.billed{background:#ECE9FF;color:#4635C9;cursor:default}
+.st-text{display:inline-flex;align-items:center;gap:4px;animation:stPushIn .24s cubic-bezier(.22,1,.36,1) both}
+@keyframes stPushIn{0%{transform:translateY(10px) scale(.94);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.st-text svg{width:12px;height:12px;flex:none}
+
+/* Slim Stepper */
+.qstepper{display:flex;align-items:center;gap:5px;margin-top:2px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;font-weight:600;color:#8A94B2}
+.qstep{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 0;border-radius:7px;background:var(--surface2);transition:all .22s ease;cursor:pointer}
+.qstep svg{width:11px;height:11px;flex:none}
+.qstep.active-pending{background:#FFF0D6;color:#A85A06}
+.qstep.active-approved{background:#E0ECFF;color:#1D4ED8}
+.qstep.active-clear{background:#DDF6E9;color:#0C8A52}
 
 .btn{font:inherit;font-weight:600;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.86rem}
 .btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(47,79,224,.25)}
@@ -830,19 +856,40 @@ function vHome(){
     return true;
   });
 
+  var stIcons={
+    Pending:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    Approved:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    Clear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>',
+    Billed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V8z"/></svg>'
+  };
   var rows=list.map(function(q){
     var c=calc(q);
-    var pCls=q.status==='Approved'?'good':q.status==='Billed'?'':'warn';
-    return '<div class="qcard">'+
-      '<div class="qcard-top"><b>'+esc(q.no)+'</b><span class="pill '+pCls+'">'+esc(q.status)+'</span></div>'+
+    var stKey=(q.status||'Pending').toLowerCase();
+    var stLabel=q.status||'Pending';
+    var isBilled=(stLabel==='Billed');
+    var cardCls='qcard'+(stKey==='approved'?' st-approved':(stKey==='clear'?' st-clear':''));
+    var statusBtn=isBilled
+      ?'<span class="status-btn billed"><span class="st-text">'+(stIcons.Billed)+'Billed</span></span>'
+      :'<button class="status-btn '+stKey+'" data-act="cyclestatus" data-v="'+q.id+'" title="Tap to change status"><span class="st-text">'+(stIcons[stLabel]||stIcons.Pending)+esc(stLabel)+'</span></button>';
+    var stepper=isBilled?'':(
+      '<div class="qstepper">'+
+        '<div class="qstep'+(stKey==='pending'?' active-pending':'')+'" data-act="setstatus" data-v="'+q.id+'|Pending">'+stIcons.Pending+'Pending</div>'+
+        '<div class="qstep'+(stKey==='approved'?' active-approved':'')+'" data-act="setstatus" data-v="'+q.id+'|Approved">'+stIcons.Approved+'Approved</div>'+
+        '<div class="qstep'+(stKey==='clear'?' active-clear':'')+'" data-act="setstatus" data-v="'+q.id+'|Clear">'+stIcons.Clear+'Clear</div>'+
+      '</div>'
+    );
+    var isDel=(confirmDel===q.id);
+    return '<div class="'+cardCls+'">'+
+      '<div class="qcard-top"><b>'+esc(q.no)+'</b>'+statusBtn+'</div>'+
       '<div class="qcard-meta"><span>'+esc(q.cust.name||'No customer')+' • '+fd(q.date)+'</span>'+(q.valid?'<span>Valid till '+fd(q.valid)+'</span>':'')+'</div>'+
       '<div class="qcard-amt num">Total: '+inr(c.total)+'</div>'+
       '<div class="qcard-btns">'+
-        '<button class="btn primary sm" data-act="open" data-v="'+q.id+'">'+ic('eye',15)+' Open</button>'+
-        '<button class="btn wa sm" data-act="wa" data-v="'+q.id+'">'+ic('wa',15)+' Share</button>'+
-        (q.status!=='Billed'?'<button class="btn sm" data-act="makebill" data-v="'+q.id+'">'+ic('swap',15)+' Make Bill</button>':'')+
-        '<button class="btn danger sm" data-act="deldoc" data-v="'+q.id+'">'+ic('trash',14)+' '+(confirmDel===q.id?'Confirm':'Delete')+'</button>'+
+        '<button class="btn primary" data-act="open" data-v="'+q.id+'" title="Open & Preview">'+ic('eye',14)+'Open</button>'+
+        '<button class="btn wa" data-act="wa" data-v="'+q.id+'" title="Share on WhatsApp">'+ic('wa',14)+'Share</button>'+
+        (!isBilled?'<button class="btn" data-act="makebill" data-v="'+q.id+'" title="Convert to Bill">'+ic('bill',14)+'Bill</button>':'')+
+        '<button class="btn del-icon'+(isDel?' confirm':'')+'" data-act="deldoc" data-v="'+q.id+'" title="Delete Quotation">'+(isDel?'Confirm?':ic('trash',14))+'</button>'+
       '</div>'+
+      stepper+
     '</div>';
   }).join('');
 
@@ -857,7 +904,7 @@ function vHome(){
     '<div class="dcard dp"><span class="di">'+ic('wallet',18)+'</span><div class="dm"><small>Pending Payments</small><b class="num">'+inrc(pendPay)+'</b><em>'+pendCust+' customer'+(pendCust===1?'':'s')+'</em></div></div>'+
   '</div>'+
   '<div class="search-box">'+ic('search',16)+'<input id="q-search" value="'+esc(searchQ)+'" placeholder="Search customer, quotation, or item..."></div>'+
-  '<div class="filters">'+['All','Pending','Approved','Billed'].map(function(f){return '<button class="fpill'+(filterSt===f?' active':'')+'" data-act="filter" data-v="'+f+'">'+f+'</button>'}).join('')+'</div>'+
+  '<div class="filters">'+['All','Pending','Approved','Clear','Billed'].map(function(f){return '<button class="fpill'+(filterSt===f?' active':'')+'" data-act="filter" data-v="'+f+'">'+f+'</button>'}).join('')+'</div>'+
   '<div class="sec-head"><h2>Recent Quotations</h2></div>'+
   (rows||'<div class="card empty">Koi quotation nahi mila. Upar "+ New Quotation" dabao.</div>')+
   '';
@@ -961,7 +1008,7 @@ function vEdit(q){
       '<label>Date<input data-f="date" type="date" value="'+esc(q.date)+'"></label>'+
       (!isBill?'<label>Valid till<input data-f="valid" type="date" value="'+esc(q.valid)+'"></label>':'<label>Status<select data-f="status"><option'+(q.status==='Billed'?' selected':'')+'>Billed</option><option'+(q.status==='Paid'?' selected':'')+'>Paid</option></select></label>')+
     '</div>'+
-    (!isBill?'<label>Quotation Status<select data-f="status"><option'+(q.status==='Pending'?' selected':'')+'>Pending</option><option'+(q.status==='Approved'?' selected':'')+'>Approved</option><option'+(q.status==='Billed'?' selected':'')+'>Billed</option></select></label>':'')+
+    (!isBill?'<label>Quotation Status<select data-f="status"><option'+(q.status==='Pending'?' selected':'')+'>Pending</option><option'+(q.status==='Approved'?' selected':'')+'>Approved</option><option'+(q.status==='Clear'?' selected':'')+'>Clear</option><option'+(q.status==='Billed'?' selected':'')+'>Billed</option></select></label>':'')+
     '<div class="grid3"><label>Customer name<input data-f="cust.name" value="'+esc(q.cust.name)+'" placeholder="Name"></label><label>Phone (WhatsApp)<input data-f="cust.phone" value="'+esc(q.cust.phone)+'" placeholder="10 digit number"></label><label>Address<input data-f="cust.addr" value="'+esc(q.cust.addr)+'"></label></div></div>'+
     '<div class="card"><header><h2>Items</h2><button class="btn sm" data-act="additem">+ Add item</button></header><div class="items">'+items+'</div>'+
     '<div class="grid2"><label>Discount (₹)<input data-f="disc" type="number" value="'+(q.disc===0?'':esc(q.disc))+'" placeholder="0"></label><label>GST (%)<input data-f="gst" type="number" value="'+(q.gst===0?'':esc(q.gst))+'" placeholder="0"></label></div>'+
@@ -1064,6 +1111,22 @@ document.addEventListener('click',function(e){
   else if(a==='qrfsave'){if(!(qrFreeD()>0)){toast('Pehle rakam likhein');return}qrFreeBlob().then(function(bl){var al=document.createElement('a');al.href=URL.createObjectURL(bl);al.download='Shan-Payment-QR.png';al.click();toast('QR photo save ho gayi')}).catch(function(){toast('QR abhi ban nahi paya')})}
   else if(a==='backhome'){go(q&&q.type==='bill'?'bills':'home','list')}
   else if(a==='filter'){filterSt=v;render()}
+  else if(a==='cyclestatus'){
+    var cq=S.quotes.find(function(x){return x.id===v});
+    if(cq&&cq.type==='quote'&&cq.status!=='Billed'){
+      var order=['Pending','Approved','Clear'];
+      var nextIdx=(order.indexOf(cq.status||'Pending')+1)%order.length;
+      cq.status=order[nextIdx];
+      save();toast('Status updated: '+cq.status);render();
+    }
+  }
+  else if(a==='setstatus'){
+    var sp=v.split('|'), sq=S.quotes.find(function(x){return x.id===sp[0]});
+    if(sq&&sq.type==='quote'&&sq.status!=='Billed'){
+      sq.status=sp[1];
+      save();toast('Status updated: '+sq.status);render();
+    }
+  }
   else if(a==='newq'){S.seqQ++;var n=blankDoc('quote',S.seqQ);S.quotes.unshift(n);S.cur=n.id;save();go('home','edit')}
   else if(a==='newb'){S.seqB++;var nb=blankDoc('bill',S.seqB);S.quotes.unshift(nb);S.cur=nb.id;save();go('bills','edit')}
   else if(a==='open'){S.cur=v;save();sub='preview';render();window.scrollTo(0,0)}
