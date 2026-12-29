@@ -1252,7 +1252,9 @@ function vPreview(q){
     '<div class="act-grid-4">'+
       '<button class="abtn pdf" data-act="docpdf" data-v="'+q.id+'" title="Print or Save A4 PDF">'+iPdf+'PDF</button>'+
       (!isBill
-        ?'<button class="abtn pay" data-act="makebill" data-v="'+q.id+'" title="Convert to Bill">'+ic('bill',18)+'Bill</button>'
+        ?(q.status==='Billed'
+          ?'<button class="abtn pay" data-act="makebill" data-v="'+q.id+'" title="View Existing Bill" style="background:linear-gradient(135deg,#4F46E5,#6366F1)">'+ic('bill',18)+'View Bill</button>'
+          :'<button class="abtn pay" data-act="makebill" data-v="'+q.id+'" title="Convert to Bill">'+ic('bill',18)+'Bill</button>')
         :'<button class="abtn pay" data-act="paynow" data-v="'+q.id+'" title="Collect Payment">'+ic('wallet',18)+'Pay</button>')+
       '<button class="abtn wa" data-act="wa" data-v="'+q.id+'" title="Share on WhatsApp">'+ic('wa',18)+'WhatsApp</button>'+
       '<button class="abtn copy" data-act="copyq" data-v="'+q.id+'" title="Copy formatted text">'+iCopy+'Copy</button>'+
@@ -1426,6 +1428,17 @@ document.addEventListener('click',function(e){
   else if(a==='copyq'){var d2=S.quotes.find(function(x){return x.id===v});if(d2)copy(quoteText(d2))}
   else if(a==='makebill'){
     var src=S.quotes.find(function(x){return x.id===v});if(!src)return;
+    var existingBill=S.quotes.find(function(x){return x.type==='bill'&&x.srcId===src.id});
+    if(existingBill){
+      S.cur=existingBill.id;save();
+      toast('Bill '+existingBill.no+' pehle se bana hai!');
+      go('bills','preview');
+      return;
+    }
+    if(src.status==='Billed'){
+      toast('Is quotation ka bill pehle hi ban chuka hai.');
+      return;
+    }
     S.seqB++;var bill=JSON.parse(JSON.stringify(src));
     bill.id=uid();bill.type='bill';bill.no='INV-'+String(S.seqB).padStart(3,'0');bill.status='Billed';bill.date=today();bill.valid='';bill.pays=[];
     bill.srcId=src.id;bill.deducted=[];
