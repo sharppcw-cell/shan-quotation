@@ -209,6 +209,40 @@ textarea{resize:vertical;min-height:64px}
 .bk-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:#FFF7E6;border:1px solid #F3D9A4;font-size:.8rem;color:#7A4D00}
 .bk-bar.ok{background:#E8FBF0;border-color:#B5EBD0;color:#0C7A47}
 
+/* Fast Item Picker & Cart Rows */
+.ip-btn-row{display:flex;gap:8px;align-items:center}
+.sel-list{display:flex;flex-direction:column;gap:8px}
+.s-item{border:1px solid var(--line);background:var(--surface2);border-radius:13px;padding:10px 11px;display:flex;flex-direction:column;gap:7px;animation:ipPopIn .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes ipPopIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.s-name{font-size:.88rem;font-weight:700;color:var(--ink);line-height:1.25;white-space:pre-line}
+.s-sub{font-size:.74rem;color:var(--muted);margin-top:2px}
+.s-amt{font-family:var(--font-display);font-size:.94rem;font-weight:800;color:var(--ink);white-space:nowrap}
+.s-bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ip-stepper{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;height:31px}
+.ip-stepper button{border:0;background:transparent;width:28px;height:100%;font:800 1rem system-ui;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ip-stepper button:active{background:#EEF2FF}
+.ip-stepper input{width:36px;border:0;text-align:center;font:700 .82rem var(--font-body);color:var(--ink);outline:none;background:transparent;padding:0}
+.ip-r-in{width:78px;height:31px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px;font:700 .8rem var(--font-body);color:var(--ink);text-align:right}
+.ip-del{width:31px;height:31px;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:var(--bad);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ip-del:active{transform:scale(.92)}
+
+/* Bottom-Sheet Stock Picker Modal */
+.ip-overlay{position:fixed;inset:0;z-index:60;background:rgba(15,24,56,.48);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.ip-overlay.show{display:flex;animation:ipFadeIn .18s ease}
+@keyframes ipFadeIn{from{opacity:0}to{opacity:1}}
+.ip-sheet{background:#fff;width:min(100%,480px);max-height:84vh;border-radius:22px 22px 0 0;padding:16px 14px 18px;display:flex;flex-direction:column;gap:10px;animation:ipSlideUp .26s cubic-bezier(.22,1,.36,1) both;box-shadow:0 -8px 32px rgba(15,24,56,.22)}
+@keyframes ipSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ip-sh-head{display:flex;justify-content:space-between;align-items:center}
+.ip-sh-head h3{margin:0;font-size:1.05rem}
+.ip-sh-close{border:0;background:var(--surface2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-weight:700;cursor:pointer}
+.ip-plist{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:6px;max-height:48vh}
+.ip-prow{border:1px solid var(--line);border-radius:12px;padding:10px 11px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:border-color .15s ease,background-color .15s ease}
+.ip-prow.picked{border-color:var(--blue);background:#F5F8FF}
+.ip-pinfo b{display:block;font-size:.88rem;color:var(--ink)}
+.ip-pinfo small{font-size:.74rem;color:var(--muted)}
+.ip-sh-foot{padding-top:8px;border-top:1px solid var(--line)}
+
 /* Items Editor */
 .items{display:flex;flex-direction:column;gap:10px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px 100px 40px;gap:8px;align-items:start}
@@ -665,6 +699,7 @@ async function verifyPin() {
 <div id="toast" class="toast" hidden></div>
 <div id="qr-modal" class="qrmodal" hidden></div>
 <div id="auth-modal" class="qrmodal" style="z-index:50;align-items:center" hidden></div>
+<div id="picker-modal" class="ip-overlay" onclick="if(event.target===this)closePicker()"></div>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
@@ -1127,15 +1162,29 @@ function vCustomers(){
 function stockOpts(){return S.stock.length?'<option value="">Stock se chuno...</option>'+S.stock.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+' ('+i.qty+' • '+inr0(i.rate)+')</option>'}).join(''):'<option value="">Stock khaali</option>'}
 function vEdit(q){
   var isBill=q.type==='bill';
+  var validItems=q.items.filter(function(it){return it.d||+it.r});
   var items=q.items.map(function(it,i){
-    var uVal=it.u||'Quantity';
-    return '<div class="item"><label class="d">Item '+(i+1)+' (Enter se nayi line / specs likhein)<textarea class="desc-in" data-item="'+i+'" data-k="d" placeholder="e.g. POE/IP Dome Camera 2MP\n1. Ultra HD Video\n2. Built-in Mic">'+esc(it.d)+'</textarea><select data-pick="'+i+'">'+stockOpts()+'</select></label>'+
-      '<label>Qty<input data-item="'+i+'" data-k="q" type="number" step="any" value="'+esc(it.q)+'"></label>'+
-      '<label>Unit<select data-item="'+i+'" data-k="u"><option'+(uVal==='Quantity'?' selected':'')+'>Quantity</option><option'+(uVal==='Pcs'?' selected':'')+'>Pcs</option><option'+(uVal==='Mtr'?' selected':'')+'>Mtr</option><option'+(uVal==='Set'?' selected':'')+'>Set</option><option'+(uVal==='Nos'?' selected':'')+'>Nos</option><option'+(uVal===''?' selected':'')+' value="">(None)</option></select></label>'+
-      '<label>Rate (₹)<input data-item="'+i+'" data-k="r" type="number" step="any" value="'+(it.r===0?'':esc(it.r))+'" placeholder="0"></label>'+
-      '<div class="amt num" id="amt'+i+'">'+inr((+it.q||0)*(+it.r||0))+'</div>'+
-      '<button class="btn x" data-act="rmitem" data-v="'+i+'"'+(q.items.length<2?' disabled':'')+'>×</button></div>';
+    if(!it.d&&!(+it.r)&&validItems.length>0)return '';
+    var amt=(+it.q||0)*(+it.r||0);
+    return '<div class="s-item" style="animation-delay:'+(i*40)+'ms">'+
+      '<div class="s-top">'+
+        '<div><div class="s-name">'+esc(it.d||'Custom Item')+'</div><div class="s-sub">Unit: '+esc(it.u||'Quantity')+' • ₹'+r2(it.r)+' / unit</div></div>'+
+        '<div class="s-amt num" id="amt'+i+'">'+inr(amt)+'</div>'+
+      '</div>'+
+      '<div class="s-bot">'+
+        '<div class="ip-stepper">'+
+          '<button type="button" data-act="chgq" data-v="'+i+'|-1">−</button>'+
+          '<input data-item="'+i+'" data-k="q" type="number" min="1" step="any" value="'+esc(it.q||1)+'">'+
+          '<button type="button" data-act="chgq" data-v="'+i+'|1">+</button>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:6px">'+
+          '<input class="ip-r-in" data-item="'+i+'" data-k="r" type="number" step="any" value="'+(it.r===0?'':esc(it.r))+'" placeholder="Rate">'+
+          '<button type="button" class="ip-del" data-act="rmitem" data-v="'+i+'" title="Remove">'+ic('trash',14)+'</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
   }).join('');
+  if(!items)items='<div class="empty">Abhi koi item add nahi hai.<br>Upar <b>+ Add from Stock</b> dabayein.</div>';
   return '<div class="row"><button class="btn sm" data-act="backhome">← Back</button><span class="pill">'+(isBill?'BILL / INVOICE':'QUOTATION')+'</span></div>'+
     '<div class="card"><h2>Details</h2><div class="grid3">'+
       '<label>Number<input data-f="no" value="'+esc(q.no)+'"></label>'+
@@ -1144,7 +1193,7 @@ function vEdit(q){
     '</div>'+
     (!isBill?'<label>Quotation Status<select data-f="status"><option'+(q.status==='Pending'?' selected':'')+'>Pending</option><option'+(q.status==='Approved'?' selected':'')+'>Approved</option><option'+(q.status==='Billed'?' selected':'')+'>Billed</option></select></label>':'')+
     '<div class="grid3"><label>Customer name<input data-f="cust.name" value="'+esc(q.cust.name)+'" placeholder="Name"></label><label>Phone (WhatsApp)<input data-f="cust.phone" value="'+esc(q.cust.phone)+'" placeholder="10 digit number"></label><label>Address<input data-f="cust.addr" value="'+esc(q.cust.addr)+'"></label></div></div>'+
-    '<div class="card"><header><h2>Items</h2><button class="btn sm" data-act="additem">+ Add item</button></header><div class="items">'+items+'</div>'+
+    '<div class="card"><header><h2>Items ('+q.items.filter(function(x){return x.d||+x.r}).length+')</h2><div class="ip-btn-row"><button class="btn sm" data-act="addcustom">+ Custom</button><button class="btn primary sm" data-act="openpicker">+ Add from Stock</button></div></header><div class="sel-list">'+items+'</div>'+
     '<div class="grid2"><label>Discount (₹)<input data-f="disc" type="number" value="'+(q.disc===0?'':esc(q.disc))+'" placeholder="0"></label><label>GST (%)<input data-f="gst" type="number" value="'+(q.gst===0?'':esc(q.gst))+'" placeholder="0"></label></div>'+
     '<div class="totals num" id="totals"></div>'+
     '<label>Notes / Terms<textarea data-f="notes">'+esc(q.notes)+'</textarea></label></div>'+
@@ -1416,6 +1465,44 @@ document.addEventListener('click',function(e){
     }else{confirmDel=v;render()}
   }
   else if(a==='additem'){q.items.push({d:'',u:'Quantity',q:1,r:0});save();render()}
+  else if(a==='openpicker'){window.openPicker()}
+  else if(a==='closepicker'){window.closePicker()}
+  else if(a==='ptemp'){
+    var pp2=v.split('|'), pid=pp2[0], pq2=Math.max(0,parseInt(pp2[1])||0);
+    if(pq2===0)delete tempPickerQty[pid]; else tempPickerQty[pid]=pq2;
+    var curSq=($('#ip-search')&&$('#ip-search').value)||'';
+    renderPickerModal(curSq);
+  }
+  else if(a==='applypicker'){
+    if(!q)return;
+    var stockNames=S.stock.map(function(s){return (s.name||'').trim().toLowerCase()});
+    var customs=(q.items||[]).filter(function(it){
+      var nm=(it.d||'').trim().toLowerCase();
+      return nm && stockNames.indexOf(nm)===-1;
+    });
+    var picked=S.stock.filter(function(s){return tempPickerQty[s.id]>0}).map(function(s){
+      return {d:s.name,u:'Quantity',q:tempPickerQty[s.id],r:+s.rate||0};
+    });
+    q.items=picked.concat(customs);
+    if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];
+    save();window.closePicker();render();
+    toast(picked.length+' stock item(s) add hue!');
+  }
+  else if(a==='chgq'){
+    var cp=v.split('|'), ci=+cp[0], cd=+cp[1];
+    if(q&&q.items[ci]){
+      q.items[ci].q=Math.max(1,(+q.items[ci].q||1)+cd);
+      save();render();
+    }
+  }
+  else if(a==='addcustom'){
+    var cName=prompt('Custom item ka naam likhein (e.g. Installation Charges):');
+    if(!cName||!cName.trim())return;
+    var cRate=+(prompt('Rate (₹):','500')||0);
+    q.items=q.items.filter(function(it){return it.d||+it.r});
+    q.items.push({d:cName.trim(),u:'Nos',q:1,r:cRate});
+    save();render();toast('Custom item add hua!');
+  }
   else if(a==='docpdf'){var dq=S.quotes.find(function(x){return x.id===v});if(dq)printDocPDF(dq)}
   else if(a==='rmlogo'){S.biz.logo='';save(true);render();}
   else if(a==='savedetails'){save(true);}
@@ -1463,7 +1550,7 @@ document.addEventListener('click',function(e){
     var gate=$('#pinGate');
     if(gate)gate.style.display='flex';
   }
-  else if(a==='rmitem'){if(q.items.length>1){q.items.splice(+v,1);save();render()}}
+  else if(a==='rmitem'){q.items.splice(+v,1);if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];save();render()}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
     if(!(amt>0)){toast('Amount 0 se zyada daalo');return}
@@ -1512,6 +1599,13 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.id==='ip-search'){
+    var sq=t.value;
+    renderPickerModal(sq);
+    var ns2=$('#ip-search');
+    if(ns2){ns2.focus();ns2.setSelectionRange(sq.length,sq.length);}
+    return;
+  }
   if(t.id==='q-search'){searchQ=t.value;render();var ns=$('#q-search');if(ns){ns.focus();ns.setSelectionRange(searchQ.length,searchQ.length)}return}
   if(t.id==='qf-amt'){
     var v=String(t.value||'').replace(/[^0-9.]/g,''),p=v.split('.');
@@ -1852,6 +1946,46 @@ document.addEventListener('click',function(e){
      .catch(function(x){err.textContent=x.message||'Login fail hua'});
   }
 });
+
+
+/* ---------- FAST STOCK ITEM PICKER (Bottom Sheet) ---------- */
+var tempPickerQty={};
+window.openPicker=function(){
+  var q=cur(); if(!q)return;
+  tempPickerQty={};
+  (q.items||[]).forEach(function(it){
+    var match=S.stock.find(function(s){return (s.name||'').trim().toLowerCase()===(it.d||'').trim().toLowerCase()});
+    if(match)tempPickerQty[match.id]=(+it.q||1);
+  });
+  var m=$('#picker-modal'); if(!m)return;
+  m.classList.add('show');
+  renderPickerModal('');
+};
+window.closePicker=function(){
+  var m=$('#picker-modal'); if(m){m.classList.remove('show');m.innerHTML='';}
+};
+function renderPickerModal(sq){
+  var m=$('#picker-modal'); if(!m)return;
+  var qStr=(sq||'').trim().toLowerCase();
+  var list=S.stock.filter(function(s){return !qStr||(s.name||'').toLowerCase().indexOf(qStr)!==-1});
+  var rows=list.map(function(s,idx){
+    var qty=tempPickerQty[s.id]||0;
+    return '<div class="ip-prow'+(qty>0?' picked':'')+'" style="animation:ipPopIn .2s ease '+(idx*25)+'ms both">'+
+      '<div class="ip-pinfo"><b>'+esc(s.name)+'</b><small>'+inr0(s.rate)+' • Avail: '+s.qty+'</small></div>'+
+      (qty===0
+        ?'<button type="button" class="btn sm" style="background:#EEF2FF;color:var(--blue);border-color:#C7D2FE" data-act="ptemp" data-v="'+s.id+'|1">+ Add</button>'
+        :'<div class="ip-stepper"><button type="button" data-act="ptemp" data-v="'+s.id+'|'+(qty-1)+'">−</button><input type="number" min="0" value="'+qty+'" readonly><button type="button" data-act="ptemp" data-v="'+s.id+'|'+(qty+1)+'">+</button></div>'
+      )+
+    '</div>';
+  }).join('');
+  var cnt=Object.keys(tempPickerQty).filter(function(k){return tempPickerQty[k]>0}).length;
+  m.innerHTML='<div class="ip-sheet">'+
+    '<div class="ip-sh-head"><h3>Stock se Items Chunein</h3><button type="button" class="ip-sh-close" data-act="closepicker">✕</button></div>'+
+    '<input id="ip-search" placeholder="Search item name..." value="'+esc(sq||'')+'">'+
+    '<div class="ip-plist">'+(rows||'<div class="empty">Koi item nahi mila</div>')+'</div>'+
+    '<div class="ip-sh-foot"><button type="button" class="btn primary" style="width:100%" data-act="applypicker">'+(cnt>0?'Add Selected ('+cnt+' item'+(cnt===1?'':'s')+')':'Done')+'</button></div>'+
+  '</div>';
+}
 
 initFirebase();
 render();
