@@ -284,6 +284,54 @@ td.r,th.r{text-align:right}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:8px 16px;border-radius:99px;font-weight:600;font-size:.85rem;z-index:20}
 .empty{text-align:center;padding:24px 8px;color:var(--muted)}
 
+/* Shop Shutter & Shelf View */
+.shutter-wrap{position:relative;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.shutter{position:absolute;inset:0;z-index:15;background:repeating-linear-gradient(180deg,#1B437A 0px,#1B437A 16px,#13325E 17px,#225293 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;transform:translateY(0%);transition:transform .72s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.shutter.open{transform:translateY(-102%)}
+.shutter .s-board{background:rgba(14,36,71,.92);border:2px solid #38C9B0;padding:10px 20px;border-radius:12px;font-family:var(--font-display);font-weight:800;font-size:.95rem;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.35);text-transform:uppercase}
+.shutter small{font-size:.78rem;opacity:.88;font-weight:600}
+.awning{height:14px;background:repeating-linear-gradient(90deg,#1F4FD8 0px,#1F4FD8 22px,#FFFFFF 22px,#FFFFFF 44px);border-bottom:3px solid rgba(15,24,56,.08)}
+.shop-hero{padding:14px 16px 12px;background:linear-gradient(135deg,#0E2447 0%,#1B437A 65%,#134E5E 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shop-hero h2{margin:0;font-size:1.12rem;display:flex;align-items:center;gap:7px;color:#fff}
+.shop-hero p{margin:2px 0 0;font-size:.75rem;opacity:.85}
+.replay-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff;font:700 .72rem var(--font-body);padding:6px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(4px)}
+.replay-btn:active{transform:scale(.94)}
+.summary-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px 8px}
+.stat-pill{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.stat-pill small{display:block;font-size:.66rem;font-weight:600;color:var(--muted)}
+.stat-pill b{display:block;font-family:var(--font-display);font-size:1.08rem;font-weight:800;margin-top:2px;color:var(--ink)}
+.stat-pill.low b{color:var(--bad)}
+.stat-pill.ok b{color:var(--good)}
+.bar-wrap{padding:0 14px 12px}
+.bar-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+.shelf{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.shelf-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 12px rgba(31,50,140,.04);transition:transform .2s ease,border-color .25s ease;opacity:0;transform:translateY(14px) scale(.97);animation:shelfIn .42s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes shelfIn{to{opacity:1;transform:translateY(0) scale(1)}}
+.shelf-card.is-low{border-color:#FCD34D;background:#FFFDF7}
+.shelf-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.shelf-title-row{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.shelf-ico{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:#EEF2FF;color:var(--blue)}
+.shelf-card.is-low .shelf-ico{background:#FEF3C7;color:#B45309}
+.shelf-name{font-size:.94rem;font-weight:700;color:var(--ink);line-height:1.2}
+.shelf-sub{font-size:.76rem;color:var(--muted);margin-top:2px}
+.qty-box{text-align:right;flex:none}
+.qty-box b{display:block;font-family:var(--font-display);font-size:1.35rem;line-height:1;color:var(--good)}
+.shelf-card.is-low .qty-box b{color:var(--bad)}
+.qty-box span{font-size:.66rem;font-weight:700;color:var(--muted);text-transform:uppercase}
+.shelf-act{display:flex;align-items:center;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.shelf-act input{width:52px;height:32px;padding:0 6px;border-radius:8px;font:700 .82rem var(--font-body);text-align:center}
+.cbtn{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 .75rem var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease}
+.cbtn:active{transform:scale(.92)}
+.cbtn.add{background:var(--good-soft);color:var(--good);border-color:#B5EBD0}
+.cbtn.sell{background:#EEF2FF;color:var(--blue);border-color:#C7D2FE}
+.cbtn.hist{background:var(--surface2);color:var(--muted);border-color:var(--line);width:32px;padding:0;justify-content:center}
+.cbtn.del{margin-left:auto;width:32px;padding:0;justify-content:center;color:var(--bad);background:#FEF2F2;border-color:#FECACA}
+.cbtn.del.confirm{width:auto;padding:0 9px;background:var(--bad);color:#fff;border-color:var(--bad)}
+.add-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.add-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:.95rem;color:var(--ink);user-select:none}
+.add-body{display:none;margin-top:12px;flex-direction:column;gap:8px}
+.add-body.show{display:flex;animation:shelfIn .25s ease both}
+
 /* Shop Stock Status Card */
 .shop-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px}
 .shop-head{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:1.12rem;font-weight:700;color:var(--ink)}
@@ -858,6 +906,10 @@ function render(){
   $('#view').innerHTML=h;
   if(sub==='edit'&&q) totals();
   if(sub==='pay'&&q) drawQR(q);
+  if(nav==='stock'&&sub==='list'&&!shopShutterOpen){
+    var sh=$('#shopShutter');
+    if(sh){setTimeout(function(){sh.classList.add('open');shopShutterOpen=true;},120);}
+  }
 }
 
 /* ---------- HOME ---------- */
@@ -973,37 +1025,71 @@ function vBills(){
 }
 
 /* ---------- STOCK TAB ---------- */
+var shopShutterOpen=false, addStockOpen=false;
 function vStock(){
   var st=stockStats(), pct=st.total?Math.round(st.av/st.total*100):0;
-  var statusItems=S.stock.map(function(i,idx){
+  var shelfItems=S.stock.map(function(i,idx){
     var low=(+i.qty||0)<=(+i.low||0);
     var nm=(i.name||'').toLowerCase();
     var iconName=nm.indexOf('cable')!==-1||nm.indexOf('wire')!==-1?'cable':(nm.indexOf('cam')!==-1?'cam':'box');
-    return '<div class="shop-item">'+
-      '<div class="shop-item-l">'+
-        '<div class="shop-item-t">'+ic(iconName,18)+'<span>'+(idx+1)+'. '+esc(i.name)+'</span><span class="pill '+(low?'warn':'good')+'">'+(low?'Low':'OK')+'</span></div>'+
-        '<div class="shop-item-s num">Sold: '+(+i.sold||0)+' • '+inr(i.rate)+'</div>'+
+    var isDel=(confirmDel===i.id);
+    return '<div class="shelf-card'+(low?' is-low':'')+'" style="animation-delay:'+(idx*90+120)+'ms">'+
+      '<div class="shelf-top">'+
+        '<div class="shelf-title-row" data-act="stockhist" data-v="'+i.id+'" title="View Item History">'+
+          '<div class="shelf-ico">'+ic(iconName,18)+'</div>'+
+          '<div>'+
+            '<div class="shelf-name">'+(idx+1)+'. '+esc(i.name)+' <span class="pill '+(low?'warn':'good')+'" style="padding:1px 7px;font-size:.64rem">'+(low?'Low':'OK')+'</span></div>'+
+            '<div class="shelf-sub num">Sold: '+(+i.sold||0)+' • '+inr0(i.rate)+'</div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="qty-box num"><b>'+(+i.qty||0)+'</b><span>Avail</span></div>'+
       '</div>'+
-      '<div class="shop-item-r num"><b class="'+(low?'low':'')+'">'+(+i.qty||0)+'</b><span>Available</span></div>'+
+      '<div class="shelf-act">'+
+        '<input id="sn-'+i.id+'" type="number" min="1" value="1">'+
+        '<button class="cbtn add" data-act="stockadd" data-v="'+i.id+'">+ Add</button>'+
+        '<button class="cbtn sell" data-act="stocksell" data-v="'+i.id+'">Sell</button>'+
+        '<button class="cbtn hist" data-act="stockhist" data-v="'+i.id+'" title="History">'+ic('clock',14)+'</button>'+
+        '<button class="cbtn del'+(isDel?' confirm':'')+'" data-act="stockdel" data-v="'+i.id+'" title="Delete">'+(isDel?'Confirm?':ic('trash',14))+'</button>'+
+      '</div>'+
     '</div>';
   }).join('');
-  var rows=S.stock.map(function(i){
-    var low=(+i.qty||0)<=(+i.low||0);
-    return '<div class="srow"><div class="h"><div class="clickable-name" data-act="stockhist" data-v="'+i.id+'"><div><b>'+esc(i.name)+'</b> <span class="small" style="color:var(--blue);font-weight:600">(History →)</span><div class="small muted num">Available: '+i.qty+' • Sold: '+i.sold+' • Rate: '+inr0(i.rate)+'</div></div></div><span class="pill '+(low?'warn':'good')+'">'+(low?'Low':'OK')+'</span></div>'+
-      '<div class="act"><input id="sn-'+i.id+'" type="number" min="1" value="1"><button class="btn sm" data-act="stockadd" data-v="'+i.id+'">+ Add</button><button class="btn sm" data-act="stocksell" data-v="'+i.id+'">Sell</button><button class="btn sm" data-act="stockdel" data-v="'+i.id+'">'+(confirmDel===i.id?'Confirm':'Delete')+'</button></div></div>';
-  }).join('');
+
   var statusMsg=st.low.length>0
-    ?'<div class="shop-msg warn">'+st.low.length+' item'+(st.low.length===1?'':'s')+' low stock mein hain.</div>'
-    :'<div class="shop-msg">Sab items kaafi stock mein hain.</div>';
-  return '<div class="shop-card">'+
-      '<div class="shop-head">'+ic('shop',22)+'<span>Meri Shop (Stock Status)</span></div>'+
-      (statusItems||'<div class="empty">Abhi koi item stock mein nahi hai.</div>')+
-      '<div class="shop-bar-row num"><span>Total Available Stock: <b>'+st.av+'</b></span><b>'+pct+'%</b></div>'+
-      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    ?'<div class="shop-msg warn" style="margin:0 14px 12px">'+st.low.length+' item'+(st.low.length===1?'':'s')+' low stock mein hain.</div>'
+    :'<div class="shop-msg" style="margin:0 14px 12px">Sab items kaafi stock mein hain.</div>';
+
+  return '<div class="shutter-wrap">'+
+      '<div class="shutter'+(shopShutterOpen?' open':'')+'" id="shopShutter">'+
+        '<div class="s-board">'+esc(S.biz.name||'SHANKH LIVE ENTERPRISES')+'</div>'+
+        '<small>Shop khul rahi hai...</small>'+
+      '</div>'+
+      '<div class="awning"></div>'+
+      '<div class="shop-hero">'+
+        '<div><h2>'+ic('shop',20)+' Meri Shop</h2><p>Live stock &amp; shelf status</p></div>'+
+        '<button class="replay-btn" data-act="shutterreplay">↻ Shutter</button>'+
+      '</div>'+
+      '<div class="summary-strip">'+
+        '<div class="stat-pill"><small>Total Items</small><b class="num">'+S.stock.length+'</b></div>'+
+        '<div class="stat-pill ok"><small>Available</small><b class="num">'+st.av+'</b></div>'+
+        '<div class="stat-pill low"><small>Low Stock</small><b class="num">'+st.low.length+'</b></div>'+
+      '</div>'+
+      '<div class="bar-wrap">'+
+        '<div class="bar-row num"><span>Stock Health</span><b>'+pct+'%</b></div>'+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '</div>'+
       statusMsg+
+      '<div class="shelf">'+(shelfItems||'<div class="empty">Abhi koi item stock mein nahi hai.</div>')+'</div>'+
     '</div>'+
-    '<div class="card"><h2>Naya Item Add Karo</h2><div class="grid2"><label>Item name<input id="st-name" placeholder="e.g. CCTV Camera"></label><label>Rate (₹)<input id="st-rate" type="number" value="" placeholder="0"></label><label>Quantity<input id="st-qty" type="number" value="" placeholder="0"></label><label>Low alert at<input id="st-low" type="number" value="5" placeholder="5"></label></div><button class="btn primary" data-act="addstock">Add Item</button></div>'+
-    '<div class="card"><h2>Items List ('+S.stock.length+')</h2>'+(rows||'<div class="empty">No items</div>')+'</div>';
+    '<div class="add-card">'+
+      '<div class="add-head" data-act="toggleaddstock">'+
+        '<span>+ Naya Item Add Karo</span>'+
+        '<span style="font-size:.8rem;color:var(--blue)">'+(addStockOpen?'Band karein ▲':'Kholein ▼')+'</span>'+
+      '</div>'+
+      '<div class="add-body'+(addStockOpen?' show':'')+'">'+
+        '<div class="grid2"><label>Item name<input id="st-name" placeholder="e.g. CCTV Camera"></label><label>Rate (₹)<input id="st-rate" type="number" value="" placeholder="0"></label><label>Quantity<input id="st-qty" type="number" value="" placeholder="0"></label><label>Low alert at<input id="st-low" type="number" value="5" placeholder="5"></label></div>'+
+        '<button class="btn primary" data-act="addstock">Add to Shop</button>'+
+      '</div>'+
+    '</div>';
 }
 
 /* ---------- CUSTOMERS TAB ---------- */
@@ -1163,7 +1249,9 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.dataset.act, v=b.dataset.v, q=cur();
 
-  if(a==='nav'){go(v,'list')}
+  if(a==='nav'){if(v==='stock')shopShutterOpen=false;go(v,'list')}
+  else if(a==='shutterreplay'){shopShutterOpen=false;render();}
+  else if(a==='toggleaddstock'){addStockOpen=!addStockOpen;render();}
   else if(a==='qrfree'){openQrFree()}
   else if(a==='qrclose'){closeQrFree()}
   else if(a==='qrflock'){if(!(qrFreeD()>0)){toast('Pehle rakam likhein');return}qrFreeLock=!qrFreeLock;qrFreeRefresh()}
