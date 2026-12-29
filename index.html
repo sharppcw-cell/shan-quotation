@@ -746,6 +746,13 @@ if(S.biz.email===undefined)S.biz.email='';
 if(S.biz.logo===undefined)S.biz.logo='';
 if(!S.bank)S.bank={name:'',holder:'',acc:'',ifsc:''};
 if(!S.loginTheme)S.loginTheme=localStorage.getItem('qm_login_theme')||'yeti';
+if(!Array.isArray(S.upis)){
+  S.upis=[];
+  if(S.upi&&S.upi.id&&S.upi.id.trim()){
+    S.upis.push({id:uid(),upi:S.upi.id.trim(),name:(S.upi.name||'').trim()});
+  }
+}
+if(typeof S.upiSel!=='number'||S.upiSel<0||S.upiSel>=S.upis.length)S.upiSel=0;
 S.quotes.forEach(function(q){
   if(!q.type)q.type='quote';
   if(!q.status)q.status=(q.type==='bill'?'Billed':'Pending');
@@ -1185,18 +1192,37 @@ function vPreview(q){
 }
 
 /* ---------- PAY / UPI QR ---------- */
-function upiLink(q){return 'upi://pay?pa='+encodeURIComponent(S.upi.id)+'&pn='+encodeURIComponent(S.upi.name||S.biz.name||'')+'&am='+(q.lock||calc(q).bal).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Bill '+q.no)}
+function activeUpi(){
+  if(Array.isArray(S.upis)&&S.upis.length){
+    var idx=Math.min(Math.max(0,S.upiSel||0),S.upis.length-1);
+    return {id:S.upis[idx].upi,name:S.upis[idx].name||S.biz.name||''};
+  }
+  return {id:(S.upi&&S.upi.id)||'',name:(S.upi&&S.upi.name)||S.biz.name||''};
+}
+function upiLink(q){
+  var u=activeUpi();
+  return 'upi://pay?pa='+encodeURIComponent(u.id)+'&pn='+encodeURIComponent(u.name||S.biz.name||'')+'&am='+(q.lock||calc(q).bal).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Bill '+q.no);
+}
 function vPay(q){
   var c=calc(q);
   var locked = !!q.lock;
   return '<div class="row"><button class="btn sm" data-act="open" data-v="'+q.id+'">← Back to Bill</button></div>'+
     '<div class="status num"><div><small>Total</small><b>'+inr(c.total)+'</b></div><div><small>Received</small><b>'+inr(c.paid)+'</b></div><div><small>Baaki</small><b>'+inr(c.bal)+'</b></div></div>'+
-    '<div class="card"><h2>UPI Payment QR</h2><div class="grid2"><label>Your UPI ID<input data-s="upi" data-f="id" value="'+esc(S.upi.id)+'" placeholder="name@bank"></label><label>Name<input data-s="upi" data-f="name" value="'+esc(S.upi.name)+'"></label></div>'+
-    '<div class="row">'+
-      '<button class="btn primary sm" data-act="lockqr" data-v="'+q.id+'">'+(locked?'Update &amp; Lock QR':'Lock &amp; Generate QR')+'</button>'+
-      (locked?'<button class="btn sm" data-act="unlockqr" data-v="'+q.id+'">Unlock QR</button>':'')+
-    '</div>'+
-    (S.upi.id&&(locked||c.bal>0)?'<div class="qrwrap" id="qrbox"></div><div class="small muted">'+(locked?'Locked Amount: <b>'+inr(q.lock)+'</b>':'Amount: <b>'+inr(c.bal)+'</b>')+'</div><div class="link">'+esc(upiLink(q))+'</div>':'<div class="notice warn">UPI ID daal kar "Lock &amp; Generate QR" dabao.</div>')+'</div>'+
+    (function(){
+      var u=activeUpi();
+      var hasUpis=Array.isArray(S.upis)&&S.upis.length>0;
+      var selHtml=hasUpis
+        ?'<label>UPI ID chunein (jisme payment lena hai)<select id="pay-upi-sel" data-act-sel="upisel">'+
+            S.upis.map(function(x,idx){
+              return '<option value="'+idx+'"'+(idx===(S.upiSel||0)?' selected':'')+'>'+esc(x.upi)+(x.name?' ('+esc(x.name)+')':'')+'</option>';
+            }).join('')+
+          '</select></label>'
+        :'<div class="notice warn">Abhi koi UPI ID saved nahi hai. Neeche <b>More</b> tab mein jakar apni UPI ID save karein.</div>';
+      return '<div class="card"><h2>UPI Payment QR</h2>'+selHtml+
+        (u.id&&(locked||c.bal>0)?'<div class="qrwrap" id="qrbox"></div><div class="small muted">'+(locked?'Locked Amount: <b>'+inr(q.lock)+'</b>':'Amount: <b>'+inr(c.bal)+'</b>')+' • UPI: <b>'+esc(u.id)+'</b></div><div class="link">'+esc(upiLink(q))+'</div>':'')+
+        (u.id&&c.bal>0?'<div class="row"><button class="btn primary sm" data-act="lockqr" data-v="'+q.id+'">'+(locked?'Update &amp; Lock QR':'Lock &amp; Generate QR')+'</button>'+(locked?'<button class="btn sm" data-act="unlockqr" data-v="'+q.id+'">Unlock QR</button>':'')+'</div>':'')+
+      '</div>';
+    })()+
     '<div class="card"><h2>Payment Receive Entry</h2>'+(c.bal<=0?'<div class="notice good">Poora payment mil chuka hai!</div>':
       '<div class="grid3"><label>Amount (₹)<input id="p-amt" type="number" value="'+c.bal+'"></label><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label></div><button class="btn good" data-act="savepay" data-v="'+q.id+'">Save Payment</button>')+'</div>'+
     (q.pays&&q.pays.length?'<div class="card"><h2>Payment History / Receipts</h2>'+q.pays.map(function(p,idx){
@@ -1204,7 +1230,7 @@ function vPay(q){
         '<div class="row"><button class="btn sm" data-act="rcptimg" data-v="'+q.id+'|'+idx+'">Receipt Photo</button><button class="btn sm" data-act="rcptpdf" data-v="'+q.id+'|'+idx+'">PDF</button></div></div></div>';
     }).join('')+'</div>':'');
 }
-function drawQR(q){var b=$('#qrbox');if(!b||!S.upi.id||typeof QRCode==='undefined')return;b.innerHTML='';new QRCode(b,{text:upiLink(q),width:180,height:180})}
+function drawQR(q){var b=$('#qrbox'),u=activeUpi();if(!b||!u.id||typeof QRCode==='undefined')return;b.innerHTML='';new QRCode(b,{text:upiLink(q),width:180,height:180})}
 
 /* ---------- MORE / SETTINGS & FIREBASE ---------- */
 function vMore(){
@@ -1222,6 +1248,19 @@ function vMore(){
       '<label>Address<textarea data-s="biz" data-f="addr" placeholder="Full address with PIN code">'+esc(S.biz.addr||'')+'</textarea></label>'+
       (S.biz.logo?'<div class="row"><img src="'+S.biz.logo+'" alt="Logo" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--line)"><button class="btn danger sm" data-act="rmlogo">Remove Logo</button></div>':'')+
       '<button class="btn primary sm" data-act="savedetails" style="align-self:flex-start">Save Business Details</button>'+
+    '</div>'+
+    '<div class="card"><h2>UPI Payment IDs (Multiple Save)</h2>'+
+      '<div class="grid2">'+
+        '<label>UPI ID<input id="new-upi-id" placeholder="e.g. name@bank"></label>'+
+        '<label>Account Holder Name<input id="new-upi-name" placeholder="e.g. SHANTNU TOMAR"></label>'+
+      '</div>'+
+      '<button class="btn primary sm" data-act="addupi" style="align-self:flex-start">+ Add UPI ID</button>'+
+      ((Array.isArray(S.upis)&&S.upis.length)?'<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">'+
+        S.upis.map(function(x,idx){
+          var isDef=(idx===(S.upiSel||0));
+          return '<div class="srow"><div class="h"><div><b>'+esc(x.upi)+'</b> '+(isDef?'<span class="pill good">Default</span>':'')+'<div class="small muted">'+esc(x.name||'—')+'</div></div>'+
+            '<div class="row">'+(!isDef?'<button class="btn sm" data-act="defupi" data-v="'+idx+'">Set Default</button>':'')+'<button class="btn danger sm" data-act="delupi" data-v="'+idx+'">Delete</button></div></div></div>';
+        }).join('')+'</div>':'<div class="small muted">Abhi koi UPI ID saved nahi hai. Upar add karein.</div>')+
     '</div>'+
     '<div class="card"><h2>Bank / Payment Instructions (PDF ke liye)</h2>'+
       '<div class="grid2">'+
@@ -1298,8 +1337,8 @@ document.addEventListener('click',function(e){
   }
   else if(a==='rcptpdf'){var pp=v.split('|'),pq=S.quotes.find(function(x){return x.id===pp[0]});if(pq)printReceiptPDF(pq,+pp[1])}
   else if(a==='lockqr'){
-    var u=(S.upi.id||'').trim();
-    if(!u){toast('Pehle UPI ID daalo');return}
+    var u=(activeUpi().id||'').trim();
+    if(!u){toast('Pehle More tab mein UPI ID save karein');return}
     var bal=calc(q).bal;
     if(!(bal>0)){toast('Baaki amount 0 hai');return}
     q.lock=r2(bal);save();toast('Locked QR ban gaya!');render();
@@ -1380,6 +1419,33 @@ document.addEventListener('click',function(e){
   else if(a==='docpdf'){var dq=S.quotes.find(function(x){return x.id===v});if(dq)printDocPDF(dq)}
   else if(a==='rmlogo'){S.biz.logo='';save(true);render();}
   else if(a==='savedetails'){save(true);}
+  else if(a==='addupi'){
+    var uidVal=($('#new-upi-id')&&$('#new-upi-id').value.trim())||'';
+    var unameVal=($('#new-upi-name')&&$('#new-upi-name').value.trim())||'';
+    if(!uidVal||uidVal.indexOf('@')===-1){toast('Sahi UPI ID daalein (jaise name@bank)');return;}
+    if(!Array.isArray(S.upis))S.upis=[];
+    S.upis.push({id:uid(),upi:uidVal,name:unameVal});
+    if(S.upis.length===1){S.upiSel=0;S.upi={id:uidVal,name:unameVal};}
+    save(true);toast('UPI ID save ho gayi!');render();
+  }
+  else if(a==='defupi'){
+    var di=+v;
+    if(Array.isArray(S.upis)&&S.upis[di]){
+      S.upiSel=di;
+      S.upi={id:S.upis[di].upi,name:S.upis[di].name||''};
+      save(true);toast('Default UPI set: '+S.upis[di].upi);render();
+    }
+  }
+  else if(a==='delupi'){
+    var ri=+v;
+    if(Array.isArray(S.upis)&&S.upis[ri]){
+      S.upis.splice(ri,1);
+      if(S.upiSel>=S.upis.length)S.upiSel=Math.max(0,S.upis.length-1);
+      var au=activeUpi();
+      S.upi={id:au.id||'',name:au.name||''};
+      save(true);toast('UPI ID hata di');render();
+    }
+  }
   else if(a==='savelogintheme'){
     var sel=$('#login-theme-sel');
     if(sel){
@@ -1477,6 +1543,12 @@ document.addEventListener('input',function(e){
 
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id==='pay-upi-sel'){
+    S.upiSel=+t.value||0;
+    var selU=activeUpi();
+    S.upi={id:selU.id||'',name:selU.name||''};
+    save();render();return;
+  }
   if(t.id==='biz-logo-file'&&t.files&&t.files[0]){
     var rd=new FileReader();
     rd.onload=function(ev){
@@ -1545,8 +1617,8 @@ function openStockHistory(itemId){
 
 /* ---------- QUICK QR SHEET (NPCI-safe) ---------- */
 var qrFreeAmt='', qrFreeLock=false;
-function qfPa(){return (S.upi&&S.upi.id&&S.upi.id.trim())?S.upi.id.trim():'7895746335@hdfc';}
-function qfPn(){return (S.upi&&S.upi.name&&S.upi.name.trim())?S.upi.name.trim():'SHANTNU TOMAR';}
+function qfPa(){var u=activeUpi();return (u.id&&u.id.trim())?u.id.trim():'7895746335@hdfc';}
+function qfPn(){var u=activeUpi();return (u.name&&u.name.trim())?u.name.trim():'SHANTNU TOMAR';}
 function qrUpiLinkSafe(amt,lock){
   var u='upi://pay?pa='+encodeURIComponent(qfPa())+'&pn='+encodeURIComponent(qfPn());
   if(lock&&amt>0)u+='&am='+Number(amt).toFixed(2);
