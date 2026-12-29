@@ -228,7 +228,7 @@ textarea{resize:vertical;min-height:64px}
 .ip-del:active{transform:scale(.92)}
 
 /* Bottom-Sheet Stock Picker Modal */
-.ip-overlay{position:fixed;inset:0;z-index:60;background:rgba(15,24,56,.48);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.ip-overlay{position:fixed;inset:0;z-index:9999;background:rgba(15,24,56,.48);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
 .ip-overlay.show{display:flex;animation:ipFadeIn .18s ease}
 @keyframes ipFadeIn{from{opacity:0}to{opacity:1}}
 .ip-sheet{background:#fff;width:min(100%,480px);max-height:84vh;border-radius:22px 22px 0 0;padding:16px 14px 18px;display:flex;flex-direction:column;gap:10px;animation:ipSlideUp .26s cubic-bezier(.22,1,.36,1) both;box-shadow:0 -8px 32px rgba(15,24,56,.22)}
@@ -244,7 +244,8 @@ textarea{resize:vertical;min-height:64px}
 .ip-sh-foot{padding-top:8px;border-top:1px solid var(--line)}
 
 /* Stock Item Icon Library Picker */
-.shelf-ico{cursor:pointer;position:relative;transition:transform .14s ease,box-shadow .18s ease}
+.shelf-ico{cursor:pointer;position:relative;transition:transform .14s ease,box-shadow .18s ease;touch-action:manipulation}
+.shelf-ico svg,.shelf-ico img{pointer-events:none}
 .shelf-ico:active{transform:scale(.88)}
 .shelf-ico:hover{box-shadow:0 0 0 2px rgba(31,79,216,.28)}
 .ico-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 0;max-height:52vh;overflow-y:auto}
@@ -1105,7 +1106,7 @@ function vStock(){
     return '<div class="shelf-card'+(low?' is-low':'')+'" style="animation-delay:'+(idx*90+120)+'ms">'+
       '<div class="shelf-top">'+
         '<div class="shelf-title-row">'+
-          '<div class="shelf-ico" data-act="pickicon" data-v="'+i.id+'" title="Tap to change icon">'+iconImgTag(iconName,20)+'</div>'+
+          '<button type="button" class="shelf-ico" style="border:0;padding:0;" data-act="pickicon" data-v="'+i.id+'" title="Tap to change icon">'+iconImgTag(iconName,20)+'</button>'+
           '<div data-act="stockhist" data-v="'+i.id+'" title="View Item History" style="cursor:pointer">'+
             '<div class="shelf-name">'+(idx+1)+'. '+esc(i.name)+' <span class="pill '+(low?'warn':'good')+'" style="padding:1px 7px;font-size:.64rem">'+(low?'Low':'OK')+'</span></div>'+
             '<div class="shelf-sub num">Sold: '+(+i.sold||0)+' • '+inr0(i.rate)+'</div>'+
@@ -2033,7 +2034,7 @@ var ICON_LIB=['camera', 'video', 'video-off', 'cctv', 'webcam', 'aperture', 'foc
 function iconImgTag(name, size){
   size=size||20;
   if(IC[name])return ic(name,size);
-  return '<img src="https://unpkg.com/lucide-static@latest/icons/'+encodeURIComponent(name)+'.svg" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="display:block;object-fit:contain;filter:invert(22%) sepia(92%) saturate(2600%) hue-rotate(218deg) brightness(86%) contrast(94%);" onerror="this.style.display=\'none\'">';
+  return '<img src="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/'+encodeURIComponent(name)+'.svg" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="display:block;object-fit:contain;filter:invert(22%) sepia(92%) saturate(2600%) hue-rotate(218deg) brightness(86%) contrast(94%);" onerror="this.style.display=\'none\'">';
 }
 function guessStockIcon(item){
   if(item&&item.icon)return item.icon;
