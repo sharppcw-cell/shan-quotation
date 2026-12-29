@@ -147,7 +147,6 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .sec-head button{border:0;background:transparent;color:var(--blue);font:600 .84rem var(--font-body);cursor:pointer}
 .qcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:border-color .25s ease}
 .qcard.st-approved{border-color:#93C5FD}
-.qcard.st-clear{border-color:#86EFAC}
 .qcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .qcard-top b{font-family:var(--font-display);font-size:1.06rem}
 .qcard-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
@@ -164,7 +163,6 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .status-btn:active{transform:scale(.90)}
 .status-btn.pending{background:#FFF0D6;color:#A85A06;box-shadow:0 1px 6px rgba(168,90,6,.14)}
 .status-btn.approved{background:#E0ECFF;color:#1D4ED8;box-shadow:0 1px 6px rgba(29,78,216,.16)}
-.status-btn.clear{background:#DDF6E9;color:#0C8A52;box-shadow:0 1px 6px rgba(12,138,82,.18)}
 .status-btn.billed{background:#ECE9FF;color:#4635C9;cursor:default}
 .st-text{display:inline-flex;align-items:center;gap:4px;animation:stPushIn .24s cubic-bezier(.22,1,.36,1) both}
 @keyframes stPushIn{0%{transform:translateY(10px) scale(.94);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
@@ -176,7 +174,6 @@ h2{font-size:1.1rem}h3{font-size:1rem}
 .qstep svg{width:11px;height:11px;flex:none}
 .qstep.active-pending{background:#FFF0D6;color:#A85A06}
 .qstep.active-approved{background:#E0ECFF;color:#1D4ED8}
-.qstep.active-clear{background:#DDF6E9;color:#0C8A52}
 
 .btn{font:inherit;font-weight:600;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.86rem}
 .btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(47,79,224,.25)}
@@ -674,6 +671,7 @@ if(!S.loginTheme)S.loginTheme=localStorage.getItem('qm_login_theme')||'yeti';
 S.quotes.forEach(function(q){
   if(!q.type)q.type='quote';
   if(!q.status)q.status=(q.type==='bill'?'Billed':'Pending');
+  if(q.status==='Clear')q.status='Approved';
   if(Array.isArray(q.items))q.items.forEach(function(it){if(it.u===undefined)it.u='Quantity'});
 });
 
@@ -859,7 +857,6 @@ function vHome(){
   var stIcons={
     Pending:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     Approved:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    Clear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>',
     Billed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V8z"/></svg>'
   };
   var rows=list.map(function(q){
@@ -867,7 +864,7 @@ function vHome(){
     var stKey=(q.status||'Pending').toLowerCase();
     var stLabel=q.status||'Pending';
     var isBilled=(stLabel==='Billed');
-    var cardCls='qcard'+(stKey==='approved'?' st-approved':(stKey==='clear'?' st-clear':''));
+    var cardCls='qcard'+(stKey==='approved'?' st-approved':'');
     var statusBtn=isBilled
       ?'<span class="status-btn billed"><span class="st-text">'+(stIcons.Billed)+'Billed</span></span>'
       :'<button class="status-btn '+stKey+'" data-act="cyclestatus" data-v="'+q.id+'" title="Tap to change status"><span class="st-text">'+(stIcons[stLabel]||stIcons.Pending)+esc(stLabel)+'</span></button>';
@@ -875,7 +872,6 @@ function vHome(){
       '<div class="qstepper">'+
         '<div class="qstep'+(stKey==='pending'?' active-pending':'')+'" data-act="setstatus" data-v="'+q.id+'|Pending">'+stIcons.Pending+'Pending</div>'+
         '<div class="qstep'+(stKey==='approved'?' active-approved':'')+'" data-act="setstatus" data-v="'+q.id+'|Approved">'+stIcons.Approved+'Approved</div>'+
-        '<div class="qstep'+(stKey==='clear'?' active-clear':'')+'" data-act="setstatus" data-v="'+q.id+'|Clear">'+stIcons.Clear+'Clear</div>'+
       '</div>'
     );
     var isDel=(confirmDel===q.id);
@@ -904,7 +900,7 @@ function vHome(){
     '<div class="dcard dp"><span class="di">'+ic('wallet',18)+'</span><div class="dm"><small>Pending Payments</small><b class="num">'+inrc(pendPay)+'</b><em>'+pendCust+' customer'+(pendCust===1?'':'s')+'</em></div></div>'+
   '</div>'+
   '<div class="search-box">'+ic('search',16)+'<input id="q-search" value="'+esc(searchQ)+'" placeholder="Search customer, quotation, or item..."></div>'+
-  '<div class="filters">'+['All','Pending','Approved','Clear','Billed'].map(function(f){return '<button class="fpill'+(filterSt===f?' active':'')+'" data-act="filter" data-v="'+f+'">'+f+'</button>'}).join('')+'</div>'+
+  '<div class="filters">'+['All','Pending','Approved','Billed'].map(function(f){return '<button class="fpill'+(filterSt===f?' active':'')+'" data-act="filter" data-v="'+f+'">'+f+'</button>'}).join('')+'</div>'+
   '<div class="sec-head"><h2>Recent Quotations</h2></div>'+
   (rows||'<div class="card empty">Koi quotation nahi mila. Upar "+ New Quotation" dabao.</div>')+
   '';
@@ -1008,7 +1004,7 @@ function vEdit(q){
       '<label>Date<input data-f="date" type="date" value="'+esc(q.date)+'"></label>'+
       (!isBill?'<label>Valid till<input data-f="valid" type="date" value="'+esc(q.valid)+'"></label>':'<label>Status<select data-f="status"><option'+(q.status==='Billed'?' selected':'')+'>Billed</option><option'+(q.status==='Paid'?' selected':'')+'>Paid</option></select></label>')+
     '</div>'+
-    (!isBill?'<label>Quotation Status<select data-f="status"><option'+(q.status==='Pending'?' selected':'')+'>Pending</option><option'+(q.status==='Approved'?' selected':'')+'>Approved</option><option'+(q.status==='Clear'?' selected':'')+'>Clear</option><option'+(q.status==='Billed'?' selected':'')+'>Billed</option></select></label>':'')+
+    (!isBill?'<label>Quotation Status<select data-f="status"><option'+(q.status==='Pending'?' selected':'')+'>Pending</option><option'+(q.status==='Approved'?' selected':'')+'>Approved</option><option'+(q.status==='Billed'?' selected':'')+'>Billed</option></select></label>':'')+
     '<div class="grid3"><label>Customer name<input data-f="cust.name" value="'+esc(q.cust.name)+'" placeholder="Name"></label><label>Phone (WhatsApp)<input data-f="cust.phone" value="'+esc(q.cust.phone)+'" placeholder="10 digit number"></label><label>Address<input data-f="cust.addr" value="'+esc(q.cust.addr)+'"></label></div></div>'+
     '<div class="card"><header><h2>Items</h2><button class="btn sm" data-act="additem">+ Add item</button></header><div class="items">'+items+'</div>'+
     '<div class="grid2"><label>Discount (₹)<input data-f="disc" type="number" value="'+(q.disc===0?'':esc(q.disc))+'" placeholder="0"></label><label>GST (%)<input data-f="gst" type="number" value="'+(q.gst===0?'':esc(q.gst))+'" placeholder="0"></label></div>'+
@@ -1114,7 +1110,7 @@ document.addEventListener('click',function(e){
   else if(a==='cyclestatus'){
     var cq=S.quotes.find(function(x){return x.id===v});
     if(cq&&cq.type==='quote'&&cq.status!=='Billed'){
-      var order=['Pending','Approved','Clear'];
+      var order=['Pending','Approved'];
       var nextIdx=(order.indexOf(cq.status||'Pending')+1)%order.length;
       cq.status=order[nextIdx];
       save();toast('Status updated: '+cq.status);render();
