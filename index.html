@@ -299,7 +299,7 @@ textarea{resize:vertical;min-height:64px}
 .act-grid-3 .abtn svg{width:18px;height:18px}
 .qcard-btns.grid-3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;flex-wrap:nowrap!important}
 .qcard-btns.grid-4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;flex-wrap:nowrap!important}
-.qcard-btns.grid-3 .btn,.qcard-btns.grid-4 .btn{margin-left:0!important;width:100%!important;min-width:0!important;min-height:34px!important;padding:6px 2px!important;font-size:.68rem!important;gap:2px!important;white-space:nowrap!important}
+.qcard-btns.grid-3 .btn,.qcard-btns.grid-4 .btn{margin-left:0!important;width:100%!important;min-width:0!important;min-height:34px!important;padding:6px 2px!important;font-size:.64rem!important;gap:2px!important;white-space:nowrap!important;letter-spacing:-.02em}
 .qcard-btns.grid-3 .btn svg,.qcard-btns.grid-4 .btn svg{width:12px!important;height:12px!important;flex:none!important}
 .rcpt-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rcpt-choice-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 .88rem var(--font-body);color:var(--ink);cursor:pointer}
@@ -1363,7 +1363,7 @@ function vPay(q){
           '<button type="button" class="pay-mode-btn'+(!isFull?' active':'')+'" data-act="setpaytype" data-v="partial">Partial (Thoda)</button>'+
         '</div>'+
         (isFull
-          ?'<div class="pay-left-preview ok"><span>Receive Now (Locked):</span><b class="num">'+inr(c.bal)+'</b></div><input id="p-amt" type="hidden" value="'+c.bal+'">'
+          ?'<div class="pay-left-preview ok"><span>Receive Now (Locked):</span><b class="num">'+inr(c.bal)+'</b></div><input id="p-amt-full" type="hidden" value="'+c.bal+'">'
           :'<label>Kitna jama kar rahe hain? (₹)<input id="p-amt" type="number" inputmode="decimal" min="1" max="'+c.bal+'" placeholder="e.g. 2000" value="" autofocus></label><div class="pay-left-preview" id="p-left-prev"><span>Uske baad baaki:</span><b class="num">'+inr(c.bal)+'</b></div>'
         )+
         '<div class="grid2"><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label></div>'+
@@ -1675,7 +1675,7 @@ document.addEventListener('click',function(e){
   else if(a==='rmitem'){q.items.splice(+v,1);if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];save();render()}
   else if(a==='setpaytype'){payType=(v==='partial'?'partial':'full');render();}
   else if(a==='savepay'){
-    var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
+    var amtEl=$('#p-amt')||$('#p-amt-full');var amt=r2(amtEl?amtEl.value:0), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
     var ptime=($('#p-time')&&$('#p-time').value)||nowTime();
     if(!(amt>0)){toast('Amount 0 se zyada daalo');return}
     q.pays.push({id:uid(),amt:amt,mode:mode,date:pdate,time:ptime});
