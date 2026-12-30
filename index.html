@@ -757,6 +757,8 @@ var inr=function(n){return '₹'+r2(n).toLocaleString('en-IN',{minimumFractionDi
 var inr0=function(n){return '₹'+Math.round(+n||0).toLocaleString('en-IN')};
 var inrc=function(n){n=r2(n);var a=Math.abs(n);if(a>=1e7)return '₹'+(n/1e7).toFixed(2).replace(/\.?0+$/,'')+'Cr';if(a>=1e5)return '₹'+(n/1e5).toFixed(2).replace(/\.?0+$/,'')+'L';return inr0(n)};
 var today=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var nowTime=function(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+var fmtTime=function(t){if(!t)return '';var p=t.split(':'),h=+p[0]||0,m=+p[1]||0,ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+ap};
 var addDays=function(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var fd=function(s){if(!s)return '';try{return new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return s}};
 var uid=function(){return Math.random().toString(36).slice(2,10)};
@@ -1325,11 +1327,23 @@ function vPay(q){
       '</div>';
     })()+
     '<div class="card"><h2>Payment Receive Entry</h2>'+(c.bal<=0?'<div class="notice good">Poora payment mil chuka hai!</div>':
-      '<div class="grid3"><label>Amount (₹)<input id="p-amt" type="number" value="'+c.bal+'"></label><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label></div><button class="btn good" data-act="savepay" data-v="'+q.id+'">Save Payment</button>')+'</div>'+
-    (q.pays&&q.pays.length?'<div class="card"><h2>Payment History / Receipts</h2>'+q.pays.map(function(p,idx){
-      return '<div class="srow"><div class="h"><div><b>'+inr(p.amt)+'</b> <span class="pill good">'+esc(p.mode||'UPI')+'</span><div class="small muted">Date: '+fd(p.date)+'</div></div>'+
-        '<div class="row"><button class="btn sm" data-act="rcptimg" data-v="'+q.id+'|'+idx+'">Receipt Photo</button><button class="btn sm" data-act="rcptpdf" data-v="'+q.id+'|'+idx+'">PDF</button></div></div></div>';
-    }).join('')+'</div>':'');
+      '<div class="grid2"><label>Amount (₹)<input id="p-amt" type="number" value="'+c.bal+'" placeholder="Enter amount"></label><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label></div>'+
+      '<div class="grid2"><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label><label>Payment Time (Auto)<input id="p-time" type="time" value="'+nowTime()+'"></label></div>'+
+      '<button class="btn good" data-act="savepay" data-v="'+q.id+'">Save Payment</button>')+'</div>'+
+    (q.pays&&q.pays.length?(function(){
+      var running=0;
+      var itemsHtml=q.pays.map(function(p,idx){
+        running=r2(running+(+p.amt||0));
+        var leftAfter=Math.max(0,r2(c.total-running));
+        var timeBadge=p.time?' <span class="pill" style="padding:1px 7px;font-size:.7rem;background:#E0ECFF;color:#1D4ED8">'+esc(fmtTime(p.time))+'</span>':'';
+        return '<div class="srow"><div class="h"><div><b>'+inr(p.amt)+'</b> <span class="pill good">'+esc(p.mode||'UPI')+'</span>'+
+          '<div class="small muted">'+fd(p.date)+timeBadge+'</div>'+
+          '<div class="small muted" style="margin-top:2px">'+(leftAfter>0?'Uske baad baaki: <b>'+inr(leftAfter)+'</b>':'<b style="color:var(--good)">✓ Paid in Full</b>')+'</div>'+
+          '</div>'+
+          '<div class="row"><button class="btn sm" data-act="rcptimg" data-v="'+q.id+'|'+idx+'">Receipt Photo</button><button class="btn sm" data-act="rcptpdf" data-v="'+q.id+'|'+idx+'">PDF</button></div></div></div>';
+      }).join('');
+      return '<div class="card"><h2>Payment History / Receipts ('+q.pays.length+')</h2>'+itemsHtml+'</div>';
+    })():'');
 }
 function drawQR(q){var b=$('#qrbox'),u=activeUpi();if(!b||!u.id||typeof QRCode==='undefined')return;b.innerHTML='';new QRCode(b,{text:upiLink(q),width:180,height:180})}
 
@@ -1607,10 +1621,11 @@ document.addEventListener('click',function(e){
   else if(a==='rmitem'){q.items.splice(+v,1);if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];save();render()}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
+    var ptime=($('#p-time')&&$('#p-time').value)||nowTime();
     if(!(amt>0)){toast('Amount 0 se zyada daalo');return}
-    q.pays.push({id:uid(),amt:amt,mode:mode,date:pdate});
+    q.pays.push({id:uid(),amt:amt,mode:mode,date:pdate,time:ptime});
     if(calc(q).bal<=0)q.status='Paid';
-    save();toast('Payment saved!');sub='preview';render();
+    save();toast('Payment saved ('+fmtTime(ptime)+')!');sub='preview';render();
   }
   else if(a==='addstock'){
     var nm=$('#st-name').value.trim();if(!nm){toast('Naam daalo');return}
@@ -1885,7 +1900,7 @@ function buildReceiptCanvas(q, p){
   }
   row('Bill No.', q.no);
   row('Customer', q.cust.name||'—');
-  row('Payment Date', fd(p.date));
+  row('Payment Date', fd(p.date)+(p.time?' • '+fmtTime(p.time):''));
   row('Payment Mode', p.mode||'UPI');
   x.strokeStyle='#E0E5F3'; x.lineWidth=2; x.beginPath(); x.moveTo(48,y-14); x.lineTo(592,y-14); x.stroke(); y+=18;
   row('Bill Total', inr(c.total));
@@ -1908,7 +1923,7 @@ function shareReceiptImage(q, idx){
   cv.toBlob(function(bl){ lastRcptBlob=bl; },'image/png');
   var m=$('#qr-modal'); if(!m)return;
   m.innerHTML='<div class="qrsheet">'+
-    '<div class="ph"><div><h2>Payment Receipt</h2><p>'+esc(q.no)+' • '+fd(p.date)+'</p></div><button class="btn sm" data-act="qrclose">Band karein</button></div>'+
+    '<div class="ph"><div><h2>Payment Receipt</h2><p>'+esc(q.no)+' • '+fd(p.date)+(p.time?' • '+esc(fmtTime(p.time)):'')+'</p></div><button class="btn sm" data-act="qrclose">Band karein</button></div>'+
     '<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden"><img src="'+dataUrl+'" alt="Payment Receipt" style="display:block;width:100%;height:auto"></div>'+
     '<div style="display:grid;gap:8px">'+
       '<button class="btn primary" data-act="rcptshare">Share / WhatsApp par bhejein</button>'+
@@ -1931,7 +1946,7 @@ function printReceiptPDF(q, idx){
     '<div class="bd">'+
       '<div class="r"><span>Bill No.</span><b>'+esc(q.no)+'</b></div>'+
       '<div class="r"><span>Customer</span><b>'+esc(q.cust.name||'—')+'</b></div>'+
-      '<div class="r"><span>Payment Date</span><b>'+fd(p.date)+'</b></div>'+
+      '<div class="r"><span>Payment Date</span><b>'+fd(p.date)+(p.time?' • '+esc(fmtTime(p.time)):'')+'</b></div>'+
       '<div class="r"><span>Payment Mode</span><b>'+esc(p.mode||'UPI')+'</b></div>'+
       '<div class="r"><span>Bill Total</span><b>'+inr(c.total)+'</b></div>'+
       '<div class="r"><span>Received Now</span><b>'+inr(p.amt)+'</b></div>'+
