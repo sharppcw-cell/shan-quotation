@@ -918,6 +918,12 @@ function initFirebase(){
   }catch(e){fbStatus='error'}
 }
 function save(immediate){
+  if(draft&&sub==='edit'&&hasDraftData(draft)&&!S.quotes.some(function(x){return x.id===draft.id})){
+    if(draft.type==='bill'){S.seqB++;}else{S.seqQ++;}
+    S.quotes.unshift(draft);
+    S.cur=draft.id;
+    draft=null;
+  }
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Phone storage full! Logo chhota karein.');}
   var ref=userDocRef();
   if(ref&&fbStatus==='online'){
@@ -951,7 +957,7 @@ function renderSyncPill(){
   el.innerHTML=dot+'Settings';
 }
 
-function cur(){return S.quotes.find(function(q){return q.id===S.cur})||S.quotes[0]||null}
+function cur(){if(draft&&S.cur===draft.id)return draft;return S.quotes.find(function(q){return q.id===S.cur})||S.quotes[0]||null}
 function calc(q){
   var sub=r2(q.items.reduce(function(a,i){return a+(+i.q||0)*(+i.r||0)},0));
   var disc=Math.min(r2(q.disc),sub),taxable=r2(sub-disc),gst=r2(taxable*(+q.gst||0)/100),total=r2(taxable+gst);
@@ -994,6 +1000,28 @@ function quoteText(q){
 }
 
 var NAV=[['home','Home','home'],['bills','Bills','bill'],['stock','Stock','box'],['cust','Customers','users'],['more','More','more']];
+function hasDraftData(d){
+  if(!d)return false;
+  var c=d.cust||{};
+  if((c.name||'').trim()||(c.phone||'').trim()||(c.addr||'').trim())return true;
+  var defNote='We hope you find our offer to be in line with your requirement.';
+  if((d.notes||'').trim()&&(d.notes||'').trim()!==defNote)return true;
+  if(+d.disc||+d.gst)return true;
+  return (d.items||[]).some(function(it){return (it.d||'').trim()||(+it.r>0)});
+}
+function commitDraftIfNeeded(){
+  if(!draft)return false;
+  if(!hasDraftData(draft)){draft=null;S.cur=S.quotes[0]?S.quotes[0].id:null;return false;}
+  if(!S.quotes.some(function(x){return x.id===draft.id})){
+    if(draft.type==='bill'){S.seqB++;if(!draft.no)draft.no='INV-'+String(S.seqB).padStart(3,'0');}
+    else{S.seqQ++;if(!draft.no)draft.no='Quote-'+String(S.seqQ).padStart(3,'0');}
+    S.quotes.unshift(draft);
+  }
+  S.cur=draft.id;
+  draft=null;
+  save();
+  return true;
+}
 function go(n,s){confirmDel=null;draft=null;lockErr='';nav=n;sub=s||'list';render();window.scrollTo(0,0)}
 
 function render(){
@@ -1452,7 +1480,15 @@ document.addEventListener('click',function(e){
   else if(a==='qrflock'){if(!(qrFreeD()>0)){toast('Pehle rakam likhein');return}qrFreeLock=!qrFreeLock;qrFreeRefresh()}
   else if(a==='qrfshare'){qrFreeShare()}
   else if(a==='qrfsave'){if(!(qrFreeD()>0)){toast('Pehle rakam likhein');return}qrFreeBlob().then(function(bl){var al=document.createElement('a');al.href=URL.createObjectURL(bl);al.download='Shan-Payment-QR.png';al.click();toast('QR photo save ho gayi')}).catch(function(){toast('QR abhi ban nahi paya')})}
-  else if(a==='backhome'){go(q&&q.type==='bill'?'bills':'home','list')}
+  else if(a==='backhome'){
+    if(draft&&q&&draft.id===q.id&&!hasDraftData(draft)){
+      draft=null;S.cur=S.quotes[0]?S.quotes[0].id:null;
+      go(q.type==='bill'?'bills':'home','list');
+    }else{
+      if(draft&&q&&draft.id===q.id)commitDraftIfNeeded();
+      go(q&&q.type==='bill'?'bills':'home','list');
+    }
+  }
   else if(a==='filter'){filterSt=v;render()}
   else if(a==='cyclestatus'){
     var cq=S.quotes.find(function(x){return x.id===v});
@@ -1470,9 +1506,15 @@ document.addEventListener('click',function(e){
       save();toast('Status updated: '+sq.status);render();
     }
   }
-  else if(a==='newq'){S.seqQ++;var n=blankDoc('quote',S.seqQ);S.quotes.unshift(n);S.cur=n.id;save();go('home','edit')}
-  else if(a==='newb'){S.seqB++;var nb=blankDoc('bill',S.seqB);S.quotes.unshift(nb);S.cur=nb.id;save();go('bills','edit')}
-  else if(a==='open'){S.cur=v;save();sub='preview';render();window.scrollTo(0,0)}
+  else if(a==='newq'){var n=blankDoc('quote',S.seqQ+1);draft=n;S.cur=n.id;confirmDel=null;lockErr='';nav='home';sub='edit';render();window.scrollTo(0,0)}
+  else if(a==='newb'){var nb=blankDoc('bill',S.seqB+1);draft=nb;S.cur=nb.id;confirmDel=null;lockErr='';nav='bills';sub='edit';render();window.scrollTo(0,0)}
+  else if(a==='open'){
+    if(draft&&draft.id===v){
+      if(!hasDraftData(draft)){toast('Kuchh item ya customer detail daalein');return;}
+      commitDraftIfNeeded();
+    }
+    S.cur=v;save();sub='preview';render();window.scrollTo(0,0)
+  }
   else if(a==='editq'){S.cur=v;sub='edit';render();window.scrollTo(0,0)}
   else if(a==='paynow'){S.cur=v;payType='full';sub='pay';render();window.scrollTo(0,0)}
   else if(a==='rcptchoice'){
