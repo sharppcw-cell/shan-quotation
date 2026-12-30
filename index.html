@@ -243,6 +243,28 @@ textarea{resize:vertical;min-height:64px}
 .ip-pinfo small{font-size:.74rem;color:var(--muted)}
 .ip-sh-foot{padding-top:8px;border-top:1px solid var(--line)}
 
+/* Instant Stock Picker v2 & Color-Coded CCTV/PC Icon Library */
+.ip-prow-v2{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:9px;background:#fff;transition:border-color .18s ease,background-color .18s ease}
+.ip-prow-v2.picked{border-color:var(--blue);background:#F5F8FF}
+.ip-ptop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ip-qchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
+.ip-qchip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 .72rem var(--font-body);padding:4px 9px;border-radius:8px;cursor:pointer;transition:transform .1s ease}
+.ip-qchip:active{transform:scale(.92);background:#EEF2FF;color:var(--blue)}
+.ip-qchip.ok{margin-left:auto;background:var(--good-soft);color:var(--good);border-color:#B5EBD0}
+
+.ico-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.ico-tabs::-webkit-scrollbar{display:none}
+.ico-tab{border:1px solid var(--line);background:var(--surface2);color:var(--muted);font:700 .74rem var(--font-body);padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;flex:none;transition:all .15s ease}
+.ico-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.ico-wrap{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.ico-wrap svg{width:20px;height:20px}
+.c-cctv{background:#E0F2FE;color:#0369A1}
+.c-dvr{background:#EDE9FE;color:#6D28D9}
+.c-net{background:#DCFCE7;color:#15803D}
+.c-pwr{background:#FEF3C7;color:#B45309}
+.c-pc{background:#EEF2FF;color:#1D4ED8}
+.c-tool{background:#FEE2E2;color:#B91C1C}
+
 /* Stock Item Icon Library Picker */
 .shelf-ico{cursor:pointer;position:relative;transition:transform .14s ease,box-shadow .18s ease;touch-action:manipulation}
 .shelf-ico svg,.shelf-ico img{pointer-events:none}
@@ -1508,26 +1530,17 @@ document.addEventListener('click',function(e){
   else if(a==='additem'){q.items.push({d:'',u:'Quantity',q:1,r:0});save();render()}
   else if(a==='openpicker'){window.openPicker()}
   else if(a==='closepicker'){window.closePicker()}
-  else if(a==='ptemp'){
-    var pp2=v.split('|'), pid=pp2[0], pq2=Math.max(0,parseInt(pp2[1])||0);
-    if(pq2===0)delete tempPickerQty[pid]; else tempPickerQty[pid]=pq2;
-    var curSq=($('#ip-search')&&$('#ip-search').value)||'';
-    renderPickerModal(curSq);
+  else if(a==='ipset'){
+    var sp2=v.split('|');
+    setInstantStockQty(sp2[0], sp2[1]);
   }
-  else if(a==='applypicker'){
-    if(!q)return;
-    var stockNames=S.stock.map(function(s){return (s.name||'').trim().toLowerCase()});
-    var customs=(q.items||[]).filter(function(it){
-      var nm=(it.d||'').trim().toLowerCase();
-      return nm && stockNames.indexOf(nm)===-1;
-    });
-    var picked=S.stock.filter(function(s){return tempPickerQty[s.id]>0}).map(function(s){
-      return {d:s.name,u:'Quantity',q:tempPickerQty[s.id],r:+s.rate||0};
-    });
-    q.items=picked.concat(customs);
-    if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];
-    save();window.closePicker();render();
-    toast(picked.length+' stock item(s) add hue!');
+  else if(a==='ipadd'){
+    var ap2=v.split('|'), aid=ap2[0], adel=parseInt(ap2[1])||0;
+    var sObj=S.stock.find(function(x){return x.id===aid});
+    var cObj=sObj?findCartItemByStock(q,sObj):null;
+    var cQty=cObj?(+cObj.q||0):0;
+    setInstantStockQty(aid, cQty+adel);
+    toast('+'+adel+' add hua (Total: '+(cQty+adel)+')');
   }
   else if(a==='chgq'){
     var cp=v.split('|'), ci=+cp[0], cd=+cp[1];
@@ -1622,6 +1635,7 @@ document.addEventListener('click',function(e){
   else if(a==='stockhist'){openStockHistory(v)}
   else if(a==='pickicon'){window.openIconPicker(v)}
   else if(a==='closeicon'){window.closeIconPicker()}
+  else if(a==='icocat'){activeIconCat=v;var cIq=($('#ico-search')&&$('#ico-search').value)||'';renderIconGrid(cIq);}
   else if(a==='seticon'){
     var itI=S.stock.find(function(x){return x.id===activeIconItemId});
     if(itI){itI.icon=v;save();toast('Icon updated!');window.closeIconPicker();render();}
@@ -1696,6 +1710,10 @@ document.addEventListener('change',function(e){
     var selU=activeUpi();
     S.upi={id:selU.id||'',name:selU.name||''};
     save();render();return;
+  }
+  if(t.dataset&&t.dataset.ipqty){
+    setInstantStockQty(t.dataset.ipqty, t.value);
+    return;
   }
   if(t.id==='biz-logo-file'&&t.files&&t.files[0]){
     var rd=new FileReader();
@@ -2002,100 +2020,227 @@ document.addEventListener('click',function(e){
 });
 
 
-/* ---------- FAST STOCK ITEM PICKER (Bottom Sheet) ---------- */
-var tempPickerQty={};
+/* ---------- INSTANT STOCK ITEM PICKER v2 (No Bottom Confirm Needed) ---------- */
 window.openPicker=function(){
   var q=cur(); if(!q)return;
-  tempPickerQty={};
-  (q.items||[]).forEach(function(it){
-    var match=S.stock.find(function(s){return (s.name||'').trim().toLowerCase()===(it.d||'').trim().toLowerCase()});
-    if(match)tempPickerQty[match.id]=(+it.q||1);
-  });
   var m=$('#picker-modal'); if(!m)return;
-  m.classList.add('show');
   renderPickerModal('');
+  m.classList.add('show');
+  m.style.display='flex';
 };
 window.closePicker=function(){
-  var m=$('#picker-modal'); if(m){m.classList.remove('show');m.innerHTML='';}
+  var m=$('#picker-modal'); if(m){m.classList.remove('show');m.style.display='none';m.innerHTML='';}
+  render();
 };
+function findCartItemByStock(q, s){
+  var sn=(s.name||'').trim().toLowerCase();
+  return (q.items||[]).find(function(it){return (it.d||'').trim().toLowerCase()===sn;})||null;
+}
+function setInstantStockQty(stockId, newQty){
+  var q=cur(); if(!q)return;
+  var s=S.stock.find(function(x){return x.id===stockId}); if(!s)return;
+  var val=Math.max(0,Math.floor(+newQty||0));
+  var sn=(s.name||'').trim().toLowerCase();
+  var idx=(q.items||[]).findIndex(function(it){return (it.d||'').trim().toLowerCase()===sn;});
+  if(val===0){
+    if(idx!==-1){q.items.splice(idx,1);}
+    if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];
+    toast(s.name+' hat gaya');
+  }else{
+    if(idx!==-1){
+      q.items[idx].q=val;
+    }else{
+      q.items=(q.items||[]).filter(function(it){return it.d||+it.r});
+      q.items.push({d:s.name,u:'Quantity',q:val,r:+s.rate||0});
+    }
+  }
+  save();
+  var curSq=($('#ip-search')&&$('#ip-search').value)||'';
+  renderPickerModal(curSq);
+}
 function renderPickerModal(sq){
   var m=$('#picker-modal'); if(!m)return;
+  var q=cur(); if(!q)return;
   var qStr=(sq||'').trim().toLowerCase();
   var list=S.stock.filter(function(s){return !qStr||(s.name||'').toLowerCase().indexOf(qStr)!==-1});
-  var rows=list.map(function(s,idx){
-    var qty=tempPickerQty[s.id]||0;
-    return '<div class="ip-prow'+(qty>0?' picked':'')+'" style="animation:ipPopIn .2s ease '+(idx*25)+'ms both">'+
-      '<div class="ip-pinfo-wrap"><div class="ip-pico">'+iconImgTag(guessStockIcon(s),18)+'</div><div class="ip-pinfo"><b>'+esc(s.name)+'</b><small>'+inr0(s.rate)+' • Avail: '+s.qty+'</small></div></div>'+
-      (qty===0
-        ?'<button type="button" class="btn sm" style="background:#EEF2FF;color:var(--blue);border-color:#C7D2FE" data-act="ptemp" data-v="'+s.id+'|1">+ Add</button>'
-        :'<div class="ip-stepper"><button type="button" data-act="ptemp" data-v="'+s.id+'|'+(qty-1)+'">−</button><input type="number" min="0" value="'+qty+'" readonly><button type="button" data-act="ptemp" data-v="'+s.id+'|'+(qty+1)+'">+</button></div>'
-      )+
+  var rows=list.map(function(s){
+    var ci=findCartItemByStock(q,s);
+    var qty=ci?(+ci.q||0):0;
+    var cat=getStockIconCat(s);
+    return '<div class="ip-prow-v2'+(qty>0?' picked':'')+'">'+
+      '<div class="ip-ptop">'+
+        '<div class="ip-pinfo-wrap"><div class="ico-wrap c-'+cat+'">'+iconImgTag(guessStockIcon(s),19)+'</div><div class="ip-pinfo"><b>'+esc(s.name)+'</b><small>'+inr0(s.rate)+' • Avail: '+s.qty+'</small></div></div>'+
+        (qty===0
+          ?'<button type="button" class="btn sm" style="background:#EEF2FF;color:var(--blue);border-color:#C7D2FE" data-act="ipset" data-v="'+s.id+'|1">+ Add</button>'
+          :'<div class="ip-stepper"><button type="button" data-act="ipset" data-v="'+s.id+'|'+(qty-1)+'">−</button><input type="number" min="0" value="'+qty+'" data-ipqty="'+s.id+'" onclick="this.select()"><button type="button" data-act="ipset" data-v="'+s.id+'|'+(qty+1)+'">+</button></div>'
+        )+
+      '</div>'+
+      (qty>0?'<div class="ip-qchips">'+
+        '<span style="font-size:.7rem;color:var(--muted);font-weight:600">Jaldi:</span>'+
+        '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|2">+2</button>'+
+        '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|5">+5</button>'+
+        '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|10">+10</button>'+
+        '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|20">+20</button>'+
+        '<span class="ip-qchip ok">✓ Added</span>'+
+      '</div>':'')+
     '</div>';
   }).join('');
-  var cnt=Object.keys(tempPickerQty).filter(function(k){return tempPickerQty[k]>0}).length;
   m.innerHTML='<div class="ip-sheet">'+
     '<div class="ip-sh-head"><h3>Stock se Items Chunein</h3><button type="button" class="ip-sh-close" data-act="closepicker">✕</button></div>'+
     '<input id="ip-search" placeholder="Search item name..." value="'+esc(sq||'')+'">'+
     '<div class="ip-plist">'+(rows||'<div class="empty">Koi item nahi mila</div>')+'</div>'+
-    '<div class="ip-sh-foot"><button type="button" class="btn primary" style="width:100%" data-act="applypicker">'+(cnt>0?'Add Selected ('+cnt+' item'+(cnt===1?'':'s')+')':'Done')+'</button></div>'+
   '</div>';
 }
 
-
-/* ---------- 200+ SEARCHABLE ICON LIBRARY (Lucide + Built-in SVG) ---------- */
-var ICON_LIB=['camera', 'video', 'video-off', 'cctv', 'webcam', 'aperture', 'focus', 'eye', 'eye-off', 'scan', 'scan-line', 'scan-eye', 'shield', 'shield-check', 'shield-alert', 'lock', 'unlock', 'key', 'key-round', 'fingerprint', 'bell', 'bell-ring', 'siren', 'radar', 'radio', 'radio-tower', 'satellite', 'satellite-dish', 'cast', 'signal', 'monitor', 'monitor-check', 'monitor-speaker', 'tv', 'tv-2', 'laptop', 'laptop-2', 'tablet', 'smartphone', 'phone', 'keyboard', 'mouse', 'mouse-pointer', 'touchpad', 'cpu', 'microchip', 'memory-stick', 'hard-drive', 'disc', 'disc-2', 'server', 'database', 'router', 'network', 'wifi', 'wifi-off', 'bluetooth', 'usb', 'plug', 'plug-2', 'plug-zap', 'power', 'power-off', 'battery', 'battery-charging', 'battery-full', 'battery-low', 'printer', 'scanner', 'gamepad-2', 'cable', 'zap', 'zap-off', 'lightbulb', 'lightbulb-off', 'lamp', 'lamp-ceiling', 'lamp-desk', 'lamp-floor', 'flashlight', 'sun', 'moon', 'flame', 'fan', 'wind', 'thermometer', 'gauge', 'activity', 'sliders', 'sliders-horizontal', 'toggle-left', 'toggle-right', 'switch-camera', 'settings', 'settings-2', 'cog', 'workflow', 'circuit-board', 'radio-receiver', 'speaker', 'wrench', 'hammer', 'screwdriver', 'drill', 'axe', 'scissors', 'paperclip', 'pin', 'paper-clip', 'nut', 'bolt', 'construction', 'hard-hat', 'ladder', 'ruler', 'compass', 'pen-tool', 'pencil', 'edit', 'edit-2', 'edit-3', 'paint-bucket', 'paintbrush', 'brush', 'eraser', 'highlighter', 'pipette', 'maximize', 'minimize', 'move', 'box', 'boxes', 'package', 'package-2', 'package-check', 'package-plus', 'archive', 'container', 'layers', 'grid', 'grid-3x3', 'layout-grid', 'layout-list', 'list', 'list-checks', 'clipboard', 'clipboard-list', 'clipboard-check', 'folder', 'folder-open', 'file', 'file-text', 'file-check', 'shopping-bag', 'shopping-cart', 'home', 'building', 'building-2', 'store', 'warehouse', 'factory', 'landmark', 'map-pin', 'navigation', 'truck', 'car', 'bike', 'clock', 'timer', 'hourglass', 'calendar', 'calendar-days', 'alarm-clock', 'stopwatch', 'watch', 'user', 'users', 'user-check', 'user-plus', 'briefcase', 'badge-check', 'award', 'star', 'heart', 'thumbs-up', 'check', 'check-circle', 'check-circle-2', 'circle', 'square', 'triangle', 'hexagon', 'octagon', 'diamond', 'plus', 'plus-circle', 'minus', 'x', 'info', 'help-circle', 'alert-circle', 'alert-triangle', 'tag', 'tags', 'bookmark', 'flag', 'globe', 'mail', 'message-square', 'share-2', 'download', 'upload', 'refresh-cw', 'trash-2', 'save'];
+/* ---------- FOCUSED CCTV & COMPUTER ICON LIBRARY (59 Built-in Offline SVGs) ---------- */
+var ICON_CATS=[
+  ['all','All'],['cctv','CCTV & Cam'],['dvr','DVR / Storage'],
+  ['net','Cable & Net'],['pwr','Power & BNC'],['pc','Computer'],['tool','Tools & Fit']
+];
+var CCTV_SVGS={
+  dome:'<path d="M4 8h16"/><path d="M6 8a6 6 0 0 0 12 0"/><circle cx="12" cy="11" r="2.2"/><path d="M8 4h8v4H8z"/>',
+  bullet:'<rect x="2" y="8" width="13" height="8" rx="2"/><path d="M15 10l5-2v8l-5-2z"/><path d="M6 16v4M4 20h5"/>',
+  ptz:'<path d="M7 4h10l-1 4H8z"/><circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="2"/><path d="M12 18v3M9 21h6"/>',
+  ipcam:'<rect x="3" y="7" width="12" height="9" rx="2"/><path d="M15 9l5-2v9l-5-2z"/><circle cx="9" cy="11.5" r="2"/>',
+  wificam:'<path d="M5 6a10 10 0 0 1 14 0"/><path d="M8 9a6 6 0 0 1 8 0"/><circle cx="12" cy="15" r="4"/><circle cx="12" cy="15" r="1.5"/>',
+  camkit:'<rect x="2" y="5" width="9" height="6" rx="1"/><rect x="13" y="5" width="9" height="6" rx="1"/><rect x="2" y="13" width="9" height="6" rx="1"/><rect x="13" y="13" width="9" height="6" rx="1"/>',
+  lens:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.8"/>',
+  siren:'<path d="M7 18v-5a5 5 0 0 1 10 0v5"/><path d="M5 18h14v3H5z"/><path d="M12 2v3M4.9 6.9l2.1 2.1M19.1 6.9L17 9"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  biometric:'<path d="M12 11a3 3 0 0 0-3 3c0 2 1 4 3 5"/><path d="M12 7a7 7 0 0 0-7 7"/><path d="M12 7a7 7 0 0 1 7 7"/><path d="M12 11a3 3 0 0 1 3 3"/>',
+  intercom:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M9 15h6M9 18h6"/>',
+  doorbell:'<rect x="7" y="2" width="10" height="20" rx="5"/><circle cx="12" cy="8" r="2.5"/><circle cx="12" cy="16" r="2"/>',
+  dvr4:'<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="6" cy="12" r="1"/><circle cx="9" cy="12" r="1"/><path d="M13 12h6"/>',
+  nvr8:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h12M6 14h4"/><circle cx="15" cy="14" r="1"/><circle cx="18" cy="14" r="1"/>',
+  hdd:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r="1"/><path d="M7 17h10"/>',
+  ssd:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="7" rx="1"/><path d="M8 17h2M12 17h4"/>',
+  nvme:'<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 11h3v2H6zM11 11h3v2h-3zM16 11h2v2h-2z"/>',
+  sdcard:'<path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 7v3M12 7v3M15 7v3"/>',
+  pendrive:'<rect x="7" y="2" width="10" height="6" rx="1"/><rect x="5" y="8" width="14" height="14" rx="2"/><path d="M10 13h4"/>',
+  rack:'<rect x="3" y="3" width="18" height="6" rx="1"/><rect x="3" y="10" width="18" height="6" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/><circle cx="7" cy="6" r="1"/><circle cx="7" cy="13" r="1"/>',
+  coax:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>',
+  cat6:'<path d="M4 9a2 2 0 0 1 2-2h2v4H6a2 2 0 0 1-2-2z"/><path d="M16 15a2 2 0 0 1 2-2h2v4h-2a2 2 0 0 1-2-2z"/><path d="M8 9h4a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2"/>',
+  fiber:'<path d="M2 12c4-8 8 8 12 0s6 4 8-2"/><path d="M2 16c4-8 8 8 12 0"/>',
+  router:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 13V8M17 13V8"/><circle cx="8" cy="16.5" r="1"/><circle cx="12" cy="16.5" r="1"/>',
+  poeswitch:'<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M5 12h2M9 12h2M13 12h2M17 12h2"/>',
+  wifi:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/>',
+  rj45:'<rect x="6" y="3" width="12" height="12" rx="1.5"/><path d="M9 3v4M12 3v4M15 3v4M10 15v6M14 15v6"/>',
+  hdmi:'<path d="M4 8h16l-2 8H6L4 8z"/><path d="M8 12h8"/>',
+  patchcord:'<path d="M6 4v6a6 6 0 0 0 12 0V4"/><rect x="4" y="2" width="4" height="3"/><rect x="16" y="2" width="4" height="3"/>',
+  smps:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2M7 14h2M13 10l2-2-1 4h2l-2 4"/>',
+  adapter:'<rect x="7" y="4" width="10" height="9" rx="2"/><path d="M10 2v2M14 2v2M12 13v5a2 2 0 0 0 2 2h4"/>',
+  bnc:'<path d="M3 12h5M16 12h5"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M10 10h4M10 14h4"/>',
+  dcjack:'<rect x="3" y="9" width="11" height="6" rx="1"/><rect x="14" y="10.5" width="7" height="3" rx="1"/>',
+  ups:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M9 15h6M9 18h6"/>',
+  battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><path d="M11 10l-2 2h3l-2 2"/>',
+  plug:'<path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/>',
+  extension:'<rect x="2" y="8" width="20" height="8" rx="2"/><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/>',
+  mcb:'<rect x="6" y="2" width="12" height="20" rx="2"/><rect x="9" y="8" width="6" height="8" rx="1"/><path d="M9 12h6"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  desktop:'<rect x="3" y="3" width="10" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M6 15h4M16 9h5v8h-5zM18.5 17v3"/>',
+  laptop:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+  keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  mouse:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
+  cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  ram:'<rect x="2" y="7" width="20" height="8" rx="1"/><path d="M6 15v2M10 15v2M14 15v2M18 15v2M5 10h2M9 10h2M13 10h2M17 10h2"/>',
+  mobo:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6"/><path d="M16 7v5M16 15h2M7 16h5"/>',
+  printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  speaker:'<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7" r="1.5"/>',
+  webcam:'<circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2"/><path d="M8 20h8M12 16v4"/>',
+  mic:'<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M9 21h6"/>',
+  fan:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3a4 4 0 0 1 0 7M21 12a4 4 0 0 1-7 0M12 21a4 4 0 0 1 0-7M3 12a4 4 0 0 1 7 0"/>',
+  drill:'<path d="M3 8h10l3 2v4l-3 2H3z"/><path d="M16 12h5"/><path d="M7 16l-1 5h4l-1-5"/>',
+  crimper:'<path d="M6 3l6 8 6-8"/><path d="M12 11l-4 10M12 11l4 10"/><circle cx="12" cy="11" r="1.5"/>',
+  tester:'<rect x="6" y="2" width="12" height="20" rx="2"/><rect x="9" y="5" width="6" height="5"/><circle cx="12" cy="15" r="2.5"/>',
+  pvcbox:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="7" cy="7" r="1"/><circle cx="17" cy="7" r="1"/><circle cx="7" cy="17" r="1"/><circle cx="17" cy="17" r="1"/>',
+  tape:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M17 17l4 4"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  led:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'
+};
+var ICON_ITEMS=[
+  ['dome','Dome Camera','cctv'],['bullet','Bullet Camera','cctv'],['ptz','PTZ Camera','cctv'],
+  ['ipcam','IP / PoE Cam','cctv'],['wificam','WiFi Camera','cctv'],['camkit','4-Cam Kit','cctv'],
+  ['lens','Camera Lens','cctv'],['siren','Alarm / Siren','cctv'],['lock','Smart Lock','cctv'],
+  ['biometric','Biometric','cctv'],['intercom','Intercom','cctv'],['doorbell','Video Bell','cctv'],
+  ['dvr4','4-Ch DVR','dvr'],['nvr8','8/16-Ch NVR','dvr'],['hdd','CCTV HDD','dvr'],
+  ['ssd','SSD Drive','dvr'],['nvme','NVMe SSD','dvr'],['sdcard','Memory Card','dvr'],
+  ['pendrive','USB Drive','dvr'],['rack','DVR Rack','dvr'],
+  ['coax','3+1 Coax Wire','net'],['cat6','Cat6 / LAN','net'],['fiber','Fiber Cable','net'],
+  ['router','WiFi Router','net'],['poeswitch','PoE Switch','net'],['wifi','AP / WiFi','net'],
+  ['rj45','RJ45 Plug','net'],['hdmi','HDMI Cable','net'],['patchcord','Patch Cord','net'],
+  ['smps','SMPS Power','pwr'],['adapter','12V Adapter','pwr'],['bnc','BNC Pin','pwr'],
+  ['dcjack','DC Pin','pwr'],['ups','UPS Backup','pwr'],['battery','Battery','pwr'],
+  ['plug','Power Plug','pwr'],['extension','Ext. Board','pwr'],['mcb','MCB / Fuse','pwr'],
+  ['monitor','Monitor / LED','pc'],['desktop','Desktop PC','pc'],['laptop','Laptop','pc'],
+  ['keyboard','Keyboard','pc'],['mouse','Mouse','pc'],['cpu','Processor / CPU','pc'],
+  ['ram','RAM Module','pc'],['mobo','Motherboard','pc'],['printer','Printer','pc'],
+  ['speaker','Speaker','pc'],['webcam','Webcam','pc'],['mic','Audio Mic','pc'],['fan','Cooling Fan','pc'],
+  ['drill','Drill Machine','tool'],['crimper','Crimping Tool','tool'],['tester','Multimeter','tool'],
+  ['pvcbox','PVC Box','tool'],['tape','Wire Tape','tool'],['wrench','Tool / Install','tool'],
+  ['led','LED Light','tool'],['box','Default Box','tool']
+];
 function iconImgTag(name, size){
   size=size||20;
-  if(IC[name])return ic(name,size);
-  return '<img src="https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/'+encodeURIComponent(name)+'.svg" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="display:block;object-fit:contain;filter:invert(22%) sepia(92%) saturate(2600%) hue-rotate(218deg) brightness(86%) contrast(94%);" onerror="this.style.display=\'none\'">';
+  var path=CCTV_SVGS[name]||IC[name]||CCTV_SVGS.box;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+}
+function getStockIconCat(item){
+  var id=guessStockIcon(item);
+  var f=ICON_ITEMS.find(function(x){return x[0]===id;});
+  return f?f[2]:'pc';
 }
 function guessStockIcon(item){
-  if(item&&item.icon)return item.icon;
+  if(item&&item.icon&&(CCTV_SVGS[item.icon]||IC[item.icon]))return item.icon;
   var nm=((item&&item.name)||'').toLowerCase();
   if(nm.indexOf('dome')!==-1)return 'dome';
   if(nm.indexOf('bullet')!==-1)return 'bullet';
-  if(nm.indexOf('cctv')!==-1||nm.indexOf('cam')!==-1)return 'cam';
-  if(nm.indexOf('dvr')!==-1||nm.indexOf('nvr')!==-1)return 'dvr';
+  if(nm.indexOf('ptz')!==-1)return 'ptz';
+  if(nm.indexOf('cctv')!==-1||nm.indexOf('cam')!==-1)return 'ipcam';
+  if(nm.indexOf('nvr')!==-1)return 'nvr8';
+  if(nm.indexOf('dvr')!==-1)return 'dvr4';
   if(nm.indexOf('hdd')!==-1||nm.indexOf('hard')!==-1||nm.indexOf('disk')!==-1)return 'hdd';
-  if(nm.indexOf('cable')!==-1||nm.indexOf('wire')!==-1||nm.indexOf('lan')!==-1)return 'cable';
-  if(nm.indexOf('smps')!==-1||nm.indexOf('power')!==-1||nm.indexOf('adapt')!==-1||nm.indexOf('plug')!==-1)return 'plug';
-  if(nm.indexOf('wifi')!==-1||nm.indexOf('router')!==-1)return 'wifi';
+  if(nm.indexOf('ssd')!==-1)return 'ssd';
+  if(nm.indexOf('nvme')!==-1)return 'nvme';
+  if(nm.indexOf('coax')!==-1||nm.indexOf('3+1')!==-1)return 'coax';
+  if(nm.indexOf('cable')!==-1||nm.indexOf('wire')!==-1||nm.indexOf('lan')!==-1||nm.indexOf('cat6')!==-1)return 'cat6';
+  if(nm.indexOf('smps')!==-1)return 'smps';
+  if(nm.indexOf('bnc')!==-1)return 'bnc';
+  if(nm.indexOf('adapter')!==-1||nm.indexOf('power')!==-1)return 'adapter';
+  if(nm.indexOf('wifi')!==-1||nm.indexOf('router')!==-1)return 'router';
   if(nm.indexOf('monitor')!==-1||nm.indexOf('screen')!==-1)return 'monitor';
   if(nm.indexOf('key')!==-1)return 'keyboard';
   if(nm.indexOf('mouse')!==-1)return 'mouse';
-  if(nm.indexOf('cpu')!==-1||nm.indexOf('ram')!==-1||nm.indexOf('ssd')!==-1)return 'cpu';
+  if(nm.indexOf('ram')!==-1)return 'ram';
+  if(nm.indexOf('cpu')!==-1)return 'cpu';
   if(nm.indexOf('lap')!==-1)return 'laptop';
   if(nm.indexOf('print')!==-1)return 'printer';
-  if(nm.indexOf('led')!==-1||nm.indexOf('tube')!==-1||nm.indexOf('bulb')!==-1||nm.indexOf('light')!==-1)return 'light';
-  if(nm.indexOf('switch')!==-1)return 'sw';
+  if(nm.indexOf('led')!==-1||nm.indexOf('tube')!==-1||nm.indexOf('bulb')!==-1||nm.indexOf('light')!==-1)return 'led';
+  if(nm.indexOf('switch')!==-1)return 'poeswitch';
   return 'box';
 }
-var activeIconItemId=null;
+var activeIconItemId=null, activeIconCat='all';
 function renderIconGrid(sq){
   var m=$('#icon-modal'); if(!m)return;
   var item=S.stock.find(function(x){return x.id===activeIconItemId});
   if(!item)return;
   var curIcon=guessStockIcon(item);
   var q=(sq||'').trim().toLowerCase();
-  // Built-in quick CCTV/PC icons first
-  var builtIn=[
-    ['dome','Dome Cam'],['bullet','Bullet Cam'],['cam','CCTV Cam'],['dvr','DVR / NVR'],
-    ['hdd','Hard Disk'],['cable','Cable / Wire'],['plug','SMPS / Plug'],['wifi','Router / WiFi'],
-    ['monitor','Monitor'],['keyboard','Keyboard'],['mouse','Mouse'],['cpu','CPU / IC'],
-    ['laptop','Laptop'],['printer','Printer'],['light','LED Light'],['sw','Switch'],
-    ['tool','Tools'],['box','Default Box']
-  ].filter(function(x){return !q||x[0].indexOf(q)!==-1||x[1].toLowerCase().indexOf(q)!==-1;});
-  var ext=ICON_LIB.filter(function(n){return !q||n.indexOf(q)!==-1;});
-  var gridHtml=builtIn.map(function(x){
-    return '<button type="button" class="ico-opt'+(curIcon===x[0]?' selected':'')+'" data-act="seticon" data-v="'+x[0]+'">'+ic(x[0],22)+'<span>'+x[1]+'</span></button>';
-  }).join('')+ext.map(function(n){
-    var label=n.replace(/-/g,' ');
-    return '<button type="button" class="ico-opt'+(curIcon===n?' selected':'')+'" data-act="seticon" data-v="'+n+'">'+iconImgTag(n,22)+'<span>'+label+'</span></button>';
+  var list=ICON_ITEMS.filter(function(x){
+    if(activeIconCat!=='all'&&x[2]!==activeIconCat)return false;
+    if(q&&x[0].indexOf(q)===-1&&x[1].toLowerCase().indexOf(q)===-1&&x[2].indexOf(q)===-1)return false;
+    return true;
+  });
+  var tabsHtml=ICON_CATS.map(function(c){
+    return '<button type="button" class="ico-tab'+(activeIconCat===c[0]?' active':'')+'" data-act="icocat" data-v="'+c[0]+'">'+c[1]+'</button>';
   }).join('');
-  var totalShown=builtIn.length+ext.length;
+  var gridHtml=list.map(function(x){
+    return '<button type="button" class="ico-opt'+(curIcon===x[0]?' selected':'')+'" data-act="seticon" data-v="'+x[0]+'"><span class="ico-wrap c-'+x[2]+'">'+iconImgTag(x[0],20)+'</span><span>'+x[1]+'</span></button>';
+  }).join('');
   m.innerHTML='<div class="ip-sheet">'+
-    '<div class="ip-sh-head"><h3>Icon Library ('+totalShown+')</h3><button type="button" class="ip-sh-close" data-act="closeicon">✕</button></div>'+
-    '<input id="ico-search" placeholder="Search icon (e.g. cam, mouse, wire, wifi, tool)..." value="'+esc(sq||'')+'">'+
+    '<div class="ip-sh-head"><h3>Icon Library ('+list.length+')</h3><button type="button" class="ip-sh-close" data-act="closeicon">✕</button></div>'+
+    '<input id="ico-search" placeholder="Search (e.g. dome, dvr, smps, bnc, ram, mouse)..." value="'+esc(sq||'')+'">'+
+    '<div class="ico-tabs">'+tabsHtml+'</div>'+
     '<div class="ico-grid">'+(gridHtml||'<div class="empty" style="grid-column:1/-1">Koi icon nahi mila</div>')+'</div>'+
   '</div>';
 }
@@ -2103,6 +2248,7 @@ window.openIconPicker=function(itemId){
   var item=S.stock.find(function(x){return x.id===itemId});
   if(!item){toast('Item nahi mila');return;}
   activeIconItemId=itemId;
+  activeIconCat='all';
   var m=$('#icon-modal');
   if(!m){
     m=document.createElement('div');
