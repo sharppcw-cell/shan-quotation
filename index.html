@@ -1880,89 +1880,295 @@ function qrFreeShare(){
 }
 
 
-/* ---------- PAYMENT RECEIPT (PNG & PDF) ---------- */
+/* ---------- PAYMENT RECEIPT (PREMIUM PNG & PDF WITH LOGO + ALL INSTALLMENTS) ---------- */
 var lastRcptBlob=null, lastRcptName='', lastRcptText='';
-function buildReceiptCanvas(q, p){
+function getLogoDataUrl(){
+  if(S.biz&&S.biz.logo)return S.biz.logo;
+  var m=(document.documentElement.innerHTML||'').match(/--logo:url\("([^"]+)"\)/);
+  return m?m[1]:'';
+}
+function drawRoundRect(x,rx,ry,rw,rh,rr){
+  x.beginPath();
+  x.moveTo(rx+rr,ry);
+  x.lineTo(rx+rw-rr,ry);
+  x.quadraticCurveTo(rx+rw,ry,rx+rw,ry+rr);
+  x.lineTo(rx+rw,ry+rh-rr);
+  x.quadraticCurveTo(rx+rw,ry+rh,rx+rw-rr,ry+rh);
+  x.lineTo(rx+rr,ry+rh);
+  x.quadraticCurveTo(rx,ry+rh,rx,ry+rh-rr);
+  x.lineTo(rx,ry+rr);
+  x.quadraticCurveTo(rx,ry,rx+rr,ry);
+  x.closePath();
+}
+function buildReceiptCanvas(q, p, logoImg){
   var c=calc(q);
-  var cv=document.createElement('canvas'); cv.width=640; cv.height=820; var x=cv.getContext('2d');
-  x.fillStyle='#FFFFFF'; x.fillRect(0,0,640,820);
-  x.fillStyle='#15366B'; x.fillRect(0,0,640,120);
-  x.fillStyle='#FFFFFF'; x.textAlign='center';
-  x.font='700 28px sans-serif'; x.fillText(S.biz.name||'SHANKH LIVE ENTERPRISES',320,52);
-  x.font='600 18px sans-serif'; x.fillText('PAYMENT RECEIPT',320,88);
-  x.textAlign='left'; x.fillStyle='#0F1838';
-  var y=175, lh=44;
-  function row(lbl,val,bold){
-    x.font='500 20px sans-serif'; x.fillStyle='#586287'; x.fillText(lbl,48,y);
-    x.font=(bold?'800 24px':'700 21px')+' sans-serif'; x.fillStyle='#0F1838';
-    x.textAlign='right'; x.fillText(String(val),592,y); x.textAlign='left';
-    y+=lh;
+  var allPays=Array.isArray(q.pays)?q.pays:[p];
+  var rowH=44;
+  var extraH=Math.max(0,(allPays.length-1)*rowH);
+  var H=820+extraH;
+  var cv=document.createElement('canvas');
+  cv.width=720; cv.height=H;
+  var x=cv.getContext('2d');
+
+  // Soft outer background
+  x.fillStyle='#EEF2FB';
+  x.fillRect(0,0,720,H);
+
+  // Main white card with subtle shadow
+  x.save();
+  x.shadowColor='rgba(15,24,56,0.12)';
+  x.shadowBlur=24;
+  x.shadowOffsetY=8;
+  x.fillStyle='#FFFFFF';
+  drawRoundRect(x,28,28,664,H-56,24);
+  x.fill();
+  x.restore();
+
+  // Clip card interior
+  x.save();
+  drawRoundRect(x,28,28,664,H-56,24);
+  x.clip();
+
+  // Gradient Header
+  var g=x.createLinearGradient(28,28,692,200);
+  g.addColorStop(0,'#0E2447');
+  g.addColorStop(0.6,'#1B437A');
+  g.addColorStop(1,'#134E5E');
+  x.fillStyle=g;
+  x.fillRect(28,28,664,168);
+
+  // Teal accent bar under header
+  x.fillStyle='#38C9B0';
+  x.fillRect(28,196,664,6);
+
+  // Circular Logo
+  var lx=102, ly=112, lr=46;
+  x.save();
+  x.beginPath();
+  x.arc(lx,ly,lr+4,0,Math.PI*2);
+  x.fillStyle='#38C9B0';
+  x.fill();
+  x.beginPath();
+  x.arc(lx,ly,lr,0,Math.PI*2);
+  x.fillStyle='#FFFFFF';
+  x.fill();
+  x.clip();
+  if(logoImg){
+    x.drawImage(logoImg,lx-lr,ly-lr,lr*2,lr*2);
+  }else{
+    x.fillStyle='#15366B';
+    x.font='800 30px sans-serif';
+    x.textAlign='center';
+    x.textBaseline='middle';
+    x.fillText(ini(S.biz.name||'S'),lx,ly+2);
   }
-  row('Bill No.', q.no);
-  row('Customer', q.cust.name||'—');
-  row('Payment Date', fd(p.date)+(p.time?' • '+fmtTime(p.time):''));
-  row('Payment Mode', p.mode||'UPI');
-  x.strokeStyle='#E0E5F3'; x.lineWidth=2; x.beginPath(); x.moveTo(48,y-14); x.lineTo(592,y-14); x.stroke(); y+=18;
-  row('Bill Total', inr(c.total));
-  row('Received Now', inr(p.amt), true);
-  row('Total Paid', inr(c.paid));
-  row('Balance Due', inr(c.bal), true);
-  y+=28;
-  x.fillStyle=c.bal<=0?'#DDF6E9':'#FFF0D6'; x.fillRect(48,y,544,64);
-  x.textAlign='center'; x.fillStyle=c.bal<=0?'#0C8A52':'#A85A06';
-  x.font='700 24px sans-serif'; x.fillText(c.bal<=0?'PAID IN FULL':'PARTIAL PAYMENT RECEIVED',320,y+40);
-  x.fillStyle='#586287'; x.font='500 18px sans-serif'; x.fillText('Thank you for your business!',320,760);
+  x.restore();
+
+  // Business Name & Subtitle
+  x.textAlign='left';
+  x.textBaseline='alphabetic';
+  x.fillStyle='#FFFFFF';
+  x.font='800 28px sans-serif';
+  x.fillText((S.biz.name||'SHANKH LIVE ENTERPRISES').toUpperCase(),168,94);
+
+  x.fillStyle='rgba(255,255,255,0.88)';
+  x.font='600 17px sans-serif';
+  var contactLine=[S.biz.phone?'Ph: '+S.biz.phone:'',S.biz.gstin?'GSTIN: '+S.biz.gstin:''].filter(Boolean).join('  •  ');
+  x.fillText(contactLine||'CCTV, DVR & Computer Hardware Solutions',168,124);
+
+  // Receipt Pill Badge
+  x.fillStyle='rgba(56,201,176,0.22)';
+  drawRoundRect(x,168,138,196,30,15);
+  x.fill();
+  x.fillStyle='#A7F3D0';
+  x.font='700 14px sans-serif';
+  x.fillText('PAYMENT RECEIPT',186,158);
+
+  // Meta Info Box (Bill No & Customer)
+  var y=236;
+  x.fillStyle='#F5F7FD';
+  drawRoundRect(x,56,y,608,92,16);
+  x.fill();
+  x.strokeStyle='#E0E5F3';
+  x.lineWidth=1.5;
+  x.stroke();
+
+  x.fillStyle='#586287'; x.font='600 15px sans-serif';
+  x.fillText('BILL / INVOICE NO.',80,y+30);
+  x.fillText('CUSTOMER',380,y+30);
+  x.fillStyle='#0F1838'; x.font='800 24px sans-serif';
+  x.fillText(q.no||'—',80,y+64);
+  x.fillText(q.cust.name||'—',380,y+64);
+
+  // Payment Breakdown Table Header
+  y=360;
+  x.fillStyle='#0F1838';
+  x.font='800 18px sans-serif';
+  x.fillText('Payment History ('+allPays.length+' '+ (allPays.length===1?'time':'times') +')',56,y);
+  y+=16;
+
+  x.fillStyle='#E8ECF8';
+  drawRoundRect(x,56,y,608,36,8);
+  x.fill();
+  x.fillStyle='#4A5578';
+  x.font='700 14px sans-serif';
+  x.fillText('#',72,y+23);
+  x.fillText('DATE & TIME',112,y+23);
+  x.fillText('MODE',410,y+23);
+  x.textAlign='right';
+  x.fillText('AMOUNT',646,y+23);
+  x.textAlign='left';
+  y+=44;
+
+  // Rows for ALL payments
+  allPays.forEach(function(it,idx){
+    if(idx%2===1){
+      x.fillStyle='#FAFBFD';
+      x.fillRect(56,y-6,608,rowH-2);
+    }
+    x.fillStyle='#586287'; x.font='700 16px sans-serif';
+    x.fillText(String(idx+1),72,y+22);
+    x.fillStyle='#0F1838'; x.font='600 17px sans-serif';
+    x.fillText(fd(it.date)+(it.time?'  •  '+fmtTime(it.time):''),112,y+22);
+    // Mode pill
+    x.fillStyle='#DDF6E9';
+    drawRoundRect(x,402,y+3,76,26,13);
+    x.fill();
+    x.fillStyle='#0C8A52'; x.font='700 13px sans-serif';
+    x.textAlign='center';
+    x.fillText(it.mode||'UPI',440,y+21);
+    x.textAlign='right';
+    x.fillStyle='#0F1838'; x.font='800 19px sans-serif';
+    x.fillText(inr(it.amt),646,y+22);
+    x.textAlign='left';
+    x.strokeStyle='#EEF2F8'; x.lineWidth=1;
+    x.beginPath(); x.moveTo(56,y+36); x.lineTo(664,y+36); x.stroke();
+    y+=rowH;
+  });
+
+  // Summary Totals Card
+  y+=18;
+  x.fillStyle='#F5F7FD';
+  drawRoundRect(x,56,y,608,142,16);
+  x.fill();
+  x.strokeStyle='#E0E5F3'; x.lineWidth=1.5; x.stroke();
+
+  function sRow(lbl,val,color,isBig,ry){
+    x.fillStyle='#586287'; x.font=(isBig?'700 20px':'600 18px')+' sans-serif';
+    x.textAlign='left'; x.fillText(lbl,82,ry);
+    x.fillStyle=color||'#0F1838'; x.font=(isBig?'800 26px':'700 21px')+' sans-serif';
+    x.textAlign='right'; x.fillText(val,638,ry);
+    x.textAlign='left';
+  }
+  sRow('Bill Total',inr(c.total),'#0F1838',false,y+38);
+  sRow('Total Paid ('+allPays.length+'x)',inr(c.paid),'#0C8A52',false,y+76);
+  x.strokeStyle='#DCE2F2'; x.lineWidth=1.5;
+  x.beginPath(); x.moveTo(82,y+92); x.lineTo(638,y+92); x.stroke();
+  sRow('Balance Due',inr(c.bal),c.bal<=0?'#0C8A52':'#C0291D',true,y+126);
+
+  // Status Stamp Banner
+  y+=168;
+  var paidFull=c.bal<=0;
+  x.fillStyle=paidFull?'#DDF6E9':'#FFF0D6';
+  drawRoundRect(x,56,y,608,58,14);
+  x.fill();
+  x.strokeStyle=paidFull?'#34D399':'#FBBF24';
+  x.lineWidth=1.5; x.stroke();
+  x.textAlign='center';
+  x.fillStyle=paidFull?'#0C8A52':'#A85A06';
+  x.font='800 22px sans-serif';
+  x.fillText(paidFull?'✓  PAID IN FULL':'PARTIAL PAYMENT RECEIVED',360,y+37);
+
+  // Footer
+  y+=86;
+  x.fillStyle='#586287';
+  x.font='600 17px sans-serif';
+  x.fillText('Thank you for your business!',360,y);
+  if(S.biz.addr){
+    x.font='500 14px sans-serif';
+    x.fillStyle='#7A86A8';
+    x.fillText(String(S.biz.addr).slice(0,72),360,y+24);
+  }
+  x.restore();
   return cv;
 }
 function shareReceiptImage(q, idx){
   var p=(q.pays&&q.pays[idx])||null; if(!p){toast('Receipt nahi mili');return;}
-  var cv=buildReceiptCanvas(q, p);
-  var dataUrl=cv.toDataURL('image/png');
-  lastRcptName='Receipt-'+q.no+'.png';
-  lastRcptText='Payment Receipt for Bill '+q.no+' ('+inr(p.amt)+')';
-  cv.toBlob(function(bl){ lastRcptBlob=bl; },'image/png');
-  var m=$('#qr-modal'); if(!m)return;
-  m.innerHTML='<div class="qrsheet">'+
-    '<div class="ph"><div><h2>Payment Receipt</h2><p>'+esc(q.no)+' • '+fd(p.date)+(p.time?' • '+esc(fmtTime(p.time)):'')+'</p></div><button class="btn sm" data-act="qrclose">Band karein</button></div>'+
-    '<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden"><img src="'+dataUrl+'" alt="Payment Receipt" style="display:block;width:100%;height:auto"></div>'+
-    '<div style="display:grid;gap:8px">'+
-      '<button class="btn primary" data-act="rcptshare">Share / WhatsApp par bhejein</button>'+
-      '<button class="btn" data-act="rcptdl">Download Photo</button>'+
-    '</div>'+
-  '</div>';
-  m.hidden=false;
+  var allPays=Array.isArray(q.pays)?q.pays:[p];
+  var logoSrc=getLogoDataUrl();
+  var finish=function(img){
+    var cv=buildReceiptCanvas(q, p, img);
+    var dataUrl=cv.toDataURL('image/png');
+    lastRcptName='Receipt-'+q.no+'.png';
+    lastRcptText='Payment Receipt for Bill '+q.no+' — Total Paid: '+inr(calc(q).paid)+' ('+allPays.length+' payment'+(allPays.length===1?'':'s')+')';
+    cv.toBlob(function(bl){ lastRcptBlob=bl; },'image/png');
+    var m=$('#qr-modal'); if(!m)return;
+    m.innerHTML='<div class="qrsheet">'+
+      '<div class="ph"><div><h2>Payment Receipt</h2><p>'+esc(q.no)+' • '+allPays.length+' payment'+(allPays.length===1?'':'s')+'</p></div><button class="btn sm" data-act="qrclose">Band karein</button></div>'+
+      '<div style="background:#EEF2FB;border:1px solid var(--line);border-radius:14px;overflow:hidden"><img src="'+dataUrl+'" alt="Payment Receipt" style="display:block;width:100%;height:auto"></div>'+
+      '<div style="display:grid;gap:8px">'+
+        '<button class="btn primary" data-act="rcptshare">Share / WhatsApp par bhejein</button>'+
+        '<button class="btn" data-act="rcptdl">Download Photo</button>'+
+      '</div>'+
+    '</div>';
+    m.hidden=false;
+  };
+  if(logoSrc){
+    var im=new Image();
+    im.onload=function(){finish(im);};
+    im.onerror=function(){finish(null);};
+    im.src=logoSrc;
+  }else{
+    finish(null);
+  }
 }
 function printReceiptPDF(q, idx){
   var p=(q.pays&&q.pays[idx])||null; if(!p){toast('Receipt nahi mili');return;}
   var c=calc(q);
+  var allPays=Array.isArray(q.pays)?q.pays:[p];
+  var logoSrc=getLogoDataUrl();
+  var logoHtml=logoSrc?'<img src="'+logoSrc+'" class="lg">':'<div class="lg lg-txt">'+ini(S.biz.name||'S')+'</div>';
+  var payRows=allPays.map(function(it,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+fd(it.date)+(it.time?' • <b>'+esc(fmtTime(it.time))+'</b>':'')+'</td><td><span class="mp">'+esc(it.mode||'UPI')+'</span></td><td class="r"><b>'+inr(it.amt)+'</b></td></tr>';
+  }).join('');
   var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt '+esc(q.no)+'</title>'+
-    '<style>body{font-family:system-ui,sans-serif;padding:24px;color:#0F1838;max-width:520px;margin:auto}'+
-    '.box{border:1.5px solid #E0E5F3;border-radius:16px;overflow:hidden}'+
-    '.hd{background:#15366B;color:#fff;padding:18px;text-align:center}.hd h1{margin:0;font-size:20px}.hd p{margin:4px 0 0;font-size:13px;opacity:.9}'+
-    '.bd{padding:18px}.r{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF2F8;font-size:14px}'+
-    '.r b{font-weight:700}.st{margin-top:16px;padding:12px;border-radius:10px;text-align:center;font-weight:700;background:'+(c.bal<=0?'#DDF6E9;color:#0C8A52':'#FFF0D6;color:#A85A06')+'}'+
-    '.ft{text-align:center;font-size:12px;color:#586287;margin-top:16px}@media print{.noprint{display:none}}</style></head><body>'+
-    '<div class="box"><div class="hd"><h1>'+esc(S.biz.name||'SHANKH LIVE ENTERPRISES')+'</h1><p>PAYMENT RECEIPT</p></div>'+
+    '<style>@page{size:A5;margin:10mm}body{font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#0F1838;background:#EEF2FB;margin:0}'+
+    '.card{background:#fff;border-radius:18px;overflow:hidden;max-width:540px;margin:auto;box-shadow:0 8px 28px rgba(15,24,56,.12);border:1px solid #E0E5F3}'+
+    '.hd{background:linear-gradient(135deg,#0E2447,#1B437A 60%,#134E5E);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px;border-bottom:4px solid #38C9B0}'+
+    '.lg{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #38C9B0;background:#fff;flex:none}'+
+    '.lg-txt{display:flex;align-items:center;justify-content:center;color:#15366B;font-weight:800;font-size:20px}'+
+    '.hd h1{margin:0;font-size:18px;letter-spacing:.02em}.hd p{margin:3px 0 0;font-size:12px;opacity:.9}'+
+    '.badge{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(56,201,176,.22);color:#A7F3D0;font-size:11px;font-weight:700}'+
+    '.bd{padding:18px 20px}.meta{display:flex;justify-content:space-between;background:#F5F7FD;border:1px solid #E0E5F3;border-radius:12px;padding:12px 14px;margin-bottom:16px}'+
+    '.meta small{display:block;font-size:10px;color:#586287;font-weight:700;text-transform:uppercase}.meta b{font-size:15px}'+
+    'h3{margin:0 0 8px;font-size:13px;color:#0F1838}'+
+    'table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12.5px}'+
+    'th{background:#E8ECF8;color:#4A5578;text-align:left;padding:7px 8px;font-size:10.5px;text-transform:uppercase}'+
+    'td{padding:8px;border-bottom:1px solid #EEF2F8}.r{text-align:right}'+
+    '.mp{background:#DDF6E9;color:#0C8A52;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700}'+
+    '.sum{background:#F5F7FD;border:1px solid #E0E5F3;border-radius:12px;padding:12px 14px}'+
+    '.sr{display:flex;justify-content:space-between;padding:4px 0;font-size:13.5px}.sr.big{border-top:1px solid #DCE2F2;margin-top:6px;padding-top:8px;font-size:16px;font-weight:800}'+
+    '.st{margin-top:14px;padding:11px;border-radius:10px;text-align:center;font-weight:800;font-size:14px;background:'+(c.bal<=0?'#DDF6E9;color:#0C8A52;border:1px solid #34D399':'#FFF0D6;color:#A85A06;border:1px solid #FBBF24')+'}'+
+    '.ft{text-align:center;font-size:11.5px;color:#586287;margin-top:14px}.noprint{text-align:center;margin-top:16px}@media print{body{background:#fff;padding:0}.card{box-shadow:none;border:1px solid #ccc}.noprint{display:none}}</style></head><body>'+
+    '<div class="card"><div class="hd">'+logoHtml+'<div><h1>'+esc(S.biz.name||'SHANKH LIVE ENTERPRISES')+'</h1><p>'+[S.biz.phone?'Ph: '+esc(S.biz.phone):'',S.biz.gstin?'GSTIN: '+esc(S.biz.gstin):''].filter(Boolean).join(' • ')+'</p><span class="badge">PAYMENT RECEIPT</span></div></div>'+
     '<div class="bd">'+
-      '<div class="r"><span>Bill No.</span><b>'+esc(q.no)+'</b></div>'+
-      '<div class="r"><span>Customer</span><b>'+esc(q.cust.name||'—')+'</b></div>'+
-      '<div class="r"><span>Payment Date</span><b>'+fd(p.date)+(p.time?' • '+esc(fmtTime(p.time)):'')+'</b></div>'+
-      '<div class="r"><span>Payment Mode</span><b>'+esc(p.mode||'UPI')+'</b></div>'+
-      '<div class="r"><span>Bill Total</span><b>'+inr(c.total)+'</b></div>'+
-      '<div class="r"><span>Received Now</span><b>'+inr(p.amt)+'</b></div>'+
-      '<div class="r"><span>Total Paid</span><b>'+inr(c.paid)+'</b></div>'+
-      '<div class="r"><span>Balance Due</span><b>'+inr(c.bal)+'</b></div>'+
-      '<div class="st">'+(c.bal<=0?'PAID IN FULL':'PARTIAL PAYMENT RECEIVED')+'</div>'+
-      '<div class="ft">Thank you for your business!</div>'+
+      '<div class="meta"><div><small>Bill / Invoice No.</small><b>'+esc(q.no)+'</b></div><div style="text-align:right"><small>Customer</small><b>'+esc(q.cust.name||'—')+'</b></div></div>'+
+      '<h3>Payment History ('+allPays.length+' '+(allPays.length===1?'time':'times')+')</h3>'+
+      '<table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Mode</th><th class="r">Amount</th></tr></thead><tbody>'+payRows+'</tbody></table>'+
+      '<div class="sum">'+
+        '<div class="sr"><span>Bill Total</span><b>'+inr(c.total)+'</b></div>'+
+        '<div class="sr"><span>Total Paid ('+allPays.length+'x)</span><b style="color:#0C8A52">'+inr(c.paid)+'</b></div>'+
+        '<div class="sr big"><span>Balance Due</span><span style="color:'+(c.bal<=0?'#0C8A52':'#C0291D')+'">'+inr(c.bal)+'</span></div>'+
+      '</div>'+
+      '<div class="st">'+(c.bal<=0?'✓ PAID IN FULL':'PARTIAL PAYMENT RECEIVED')+'</div>'+
+      '<div class="ft">Thank you for your business!'+(S.biz.addr?'<br>'+esc(S.biz.addr):'')+'</div>'+
     '</div></div>'+
-    '<div class="noprint" style="text-align:center;margin-top:16px"><button onclick="window.print()" style="padding:10px 20px;font-size:15px;font-weight:700;background:#15366B;color:#fff;border:0;border-radius:10px;cursor:pointer">Save as PDF / Print</button></div>'+
+    '<div class="noprint"><button onclick="window.print()" style="padding:10px 20px;font-size:15px;font-weight:700;background:#15366B;color:#fff;border:0;border-radius:10px;cursor:pointer">Save as PDF / Print</button></div>'+
     '</body></html>';
   var w=window.open('','_blank');
   if(!w){toast('Popup blocked hai. Browser permission allow karein.');return;}
   w.document.open(); w.document.write(html); w.document.close();
 }
-
-
 
 function printDocPDF(q){
   var c=calc(q), isBill=q.type==='bill';
