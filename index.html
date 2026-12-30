@@ -250,7 +250,7 @@ textarea{resize:vertical;min-height:64px}
 .ip-qchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--line)}
 .ip-qchip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 .72rem var(--font-body);padding:4px 9px;border-radius:8px;cursor:pointer;transition:transform .1s ease}
 .ip-qchip:active{transform:scale(.92);background:#EEF2FF;color:var(--blue)}
-.ip-qchip.ok{margin-left:auto;background:var(--good-soft);color:var(--good);border-color:#B5EBD0}
+.ip-qchip.ok{margin-left:auto;background:var(--good-soft);color:var(--good);border-color:#B5EBD0;user-select:none;-webkit-user-select:none;pointer-events:none;min-width:34px;text-align:center}
 
 .ico-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .ico-tabs::-webkit-scrollbar{display:none}
@@ -2335,7 +2335,7 @@ function renderPickerModal(sq){
         '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|5">+5</button>'+
         '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|10">+10</button>'+
         '<button type="button" class="ip-qchip" data-act="ipadd" data-v="'+s.id+'|20">+20</button>'+
-        '<span class="ip-qchip ok">✓ Added</span>'+
+        '<span class="ip-qchip ok" aria-label="Added" title="Added">✓</span>'+
       '</div>':'')+
     '</div>';
   }).join('');
