@@ -297,10 +297,10 @@ textarea{resize:vertical;min-height:64px}
 .act-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .act-grid-3 .abtn{flex-direction:column;gap:4px;padding:9px 4px;min-height:56px;font-size:.72rem;font-weight:700;border-radius:12px;line-height:1.1;white-space:nowrap}
 .act-grid-3 .abtn svg{width:18px;height:18px}
-.qcard-btns.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.qcard-btns.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.qcard-btns.grid-3 .btn,.qcard-btns.grid-4 .btn{margin-left:0!important;width:100%!important;min-width:0;min-height:34px;padding:6px 3px;font-size:.69rem;gap:3px;white-space:nowrap}
-.qcard-btns.grid-4 .btn svg{width:13px;height:13px;flex:none}
+.qcard-btns.grid-3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;flex-wrap:nowrap!important}
+.qcard-btns.grid-4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;flex-wrap:nowrap!important}
+.qcard-btns.grid-3 .btn,.qcard-btns.grid-4 .btn{margin-left:0!important;width:100%!important;min-width:0!important;min-height:34px!important;padding:6px 2px!important;font-size:.68rem!important;gap:2px!important;white-space:nowrap!important}
+.qcard-btns.grid-3 .btn svg,.qcard-btns.grid-4 .btn svg{width:12px!important;height:12px!important;flex:none!important}
 .rcpt-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rcpt-choice-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 .88rem var(--font-body);color:var(--ink);cursor:pointer}
 .rcpt-choice-btn.img{border-color:#C7D2FE;background:#EEF2FF;color:var(--blue)}
