@@ -419,6 +419,16 @@ td.r,th.r{text-align:right}
 .shop-msg{border-radius:12px;padding:11px 14px;font-size:.86rem;font-weight:600;background:#E8FBF0;color:#0C7A47}
 .shop-msg.warn{background:var(--warn-soft);color:var(--warn)}
 
+/* Payment Receive Entry: Locked Due + Full/Partial Toggle */
+.pay-due-box{display:flex;justify-content:space-between;align-items:center;background:#F5F7FD;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.pay-due-box span{font-size:.82rem;font-weight:600;color:var(--muted)}
+.pay-due-box b{font-family:var(--font-display);font-size:1.18rem;color:var(--ink)}
+.pay-mode-tog{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#E8ECF8;padding:4px;border-radius:12px}
+.pay-mode-btn{border:0;background:transparent;padding:8px 6px;border-radius:9px;font:700 .8rem var(--font-body);color:var(--muted);cursor:pointer;transition:all .2s ease}
+.pay-mode-btn.active{background:#FFFFFF;color:var(--blue);box-shadow:0 2px 8px rgba(15,24,56,.10)}
+.pay-left-preview{font-size:.8rem;font-weight:700;padding:8px 12px;border-radius:10px;background:#FFF7E6;color:#A85A06;display:flex;justify-content:space-between;align-items:center}
+.pay-left-preview.ok{background:var(--good-soft);color:var(--good)}
+
 /* Quick QR Sheet */
 .qrmodal{position:fixed;inset:0;z-index:30;background:rgba(15,24,56,.52);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .qrmodal[hidden]{display:none}
@@ -944,7 +954,7 @@ function stockStats(){
 }
 function ini(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);return esc(((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase())}
 
-var nav='home', sub='list', searchQ='', filterSt='All', confirmDel=null, qrMsg=null, lockErr='', draft=null;
+var nav='home', sub='list', searchQ='', filterSt='All', confirmDel=null, qrMsg=null, lockErr='', draft=null; var payType='full';
 
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2300)}
 function copy(t){
@@ -1326,10 +1336,21 @@ function vPay(q){
         (u.id&&c.bal>0?'<div class="row"><button class="btn primary sm" data-act="lockqr" data-v="'+q.id+'">'+(locked?'Update &amp; Lock QR':'Lock &amp; Generate QR')+'</button>'+(locked?'<button class="btn sm" data-act="unlockqr" data-v="'+q.id+'">Unlock QR</button>':'')+'</div>':'')+
       '</div>';
     })()+
-    '<div class="card"><h2>Payment Receive Entry</h2>'+(c.bal<=0?'<div class="notice good">Poora payment mil chuka hai!</div>':
-      '<div class="grid2"><label>Amount (₹)<input id="p-amt" type="number" value="'+c.bal+'" placeholder="Enter amount"></label><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label></div>'+
-      '<div class="grid2"><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label><label>Payment Time (Auto)<input id="p-time" type="time" value="'+nowTime()+'"></label></div>'+
-      '<button class="btn good" data-act="savepay" data-v="'+q.id+'">Save Payment</button>')+'</div>'+
+    '<div class="card"><h2>Payment Receive Entry</h2>'+(c.bal<=0?'<div class="notice good">Poora payment mil chuka hai!</div>':(function(){
+      var isFull=(payType!=='partial');
+      return '<div class="pay-due-box"><span>Total Baaki / Due Amount</span><b class="num">'+inr(c.bal)+'</b></div>'+
+        '<div class="pay-mode-tog">'+
+          '<button type="button" class="pay-mode-btn'+(isFull?' active':'')+'" data-act="setpaytype" data-v="full">✓ Full Payment</button>'+
+          '<button type="button" class="pay-mode-btn'+(!isFull?' active':'')+'" data-act="setpaytype" data-v="partial">Partial (Thoda)</button>'+
+        '</div>'+
+        (isFull
+          ?'<div class="pay-left-preview ok"><span>Receive Now (Locked):</span><b class="num">'+inr(c.bal)+'</b></div><input id="p-amt" type="hidden" value="'+c.bal+'">'
+          :'<label>Kitna jama kar rahe hain? (₹)<input id="p-amt" type="number" inputmode="decimal" min="1" max="'+c.bal+'" placeholder="e.g. 2000" value="" autofocus></label><div class="pay-left-preview" id="p-left-prev"><span>Uske baad baaki:</span><b class="num">'+inr(c.bal)+'</b></div>'
+        )+
+        '<div class="grid2"><label>Mode<select id="p-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select></label><label>Payment Date<input id="p-date" type="date" value="'+today()+'"></label></div>'+
+        '<label>Payment Time (Auto)<input id="p-time" type="time" value="'+nowTime()+'"></label>'+
+        '<button class="btn good" data-act="savepay" data-v="'+q.id+'">Save Payment</button>';
+    })())+'</div>'+
     (q.pays&&q.pays.length?(function(){
       var running=0;
       var itemsHtml=q.pays.map(function(p,idx){
@@ -1433,7 +1454,7 @@ document.addEventListener('click',function(e){
   else if(a==='newb'){S.seqB++;var nb=blankDoc('bill',S.seqB);S.quotes.unshift(nb);S.cur=nb.id;save();go('bills','edit')}
   else if(a==='open'){S.cur=v;save();sub='preview';render();window.scrollTo(0,0)}
   else if(a==='editq'){S.cur=v;sub='edit';render();window.scrollTo(0,0)}
-  else if(a==='paynow'){S.cur=v;sub='pay';render();window.scrollTo(0,0)}
+  else if(a==='paynow'){S.cur=v;payType='full';sub='pay';render();window.scrollTo(0,0)}
   else if(a==='rcptimg'){var rp=v.split('|'),rq=S.quotes.find(function(x){return x.id===rp[0]});if(rq)shareReceiptImage(rq,+rp[1])}
   else if(a==='rcptshare'){
     if(!lastRcptBlob){toast('Receipt ready ho rahi hai, dobara dabayein');return;}
@@ -1619,6 +1640,7 @@ document.addEventListener('click',function(e){
     if(gate)gate.style.display='flex';
   }
   else if(a==='rmitem'){q.items.splice(+v,1);if(!q.items.length)q.items=[{d:'',u:'Quantity',q:1,r:0}];save();render()}
+  else if(a==='setpaytype'){payType=(v==='partial'?'partial':'full');render();}
   else if(a==='savepay'){
     var amt=r2($('#p-amt').value), mode=$('#p-mode').value, pdate=($('#p-date')&&$('#p-date').value)||today();
     var ptime=($('#p-time')&&$('#p-time').value)||nowTime();
@@ -1675,6 +1697,17 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('input',function(e){
   var t=e.target;
+  if(t.id==='p-amt'){
+    var pq3=cur(), prevEl=$('#p-left-prev');
+    if(pq3&&prevEl){
+      var bal3=calc(pq3).bal, entered=r2(t.value);
+      var left3=r2(bal3-entered);
+      if(left3<0)left3=0;
+      prevEl.className='pay-left-preview'+(left3===0&&entered>0?' ok':'');
+      prevEl.innerHTML='<span>'+(left3===0&&entered>0?'✓ Bill Clear Ho Jayega':'Uske baad baaki:')+'</span><b class="num">'+inr(left3)+'</b>';
+    }
+    return;
+  }
   if(t.id==='ico-search'){
     var iq=t.value;
     renderIconGrid(iq);
